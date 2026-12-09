@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "B2B Domain GTM Enricher Output",
+  "description": "Structured dataset containing 10-in-1 B2B GTM, ATS hiring, SOC 2 Trust Center, DNS SaaS stack, AI readiness, sitemap freshness, and 0-100 ICP scoring records for each input domain.",
+  "type": "object",
+  "properties": {
+    "enrichedDomains": {
+      "type": "string",
+      "title": "Enriched B2B Domains Dataset",
+      "description": "JSON/CSV dataset with one enriched row per target domain.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

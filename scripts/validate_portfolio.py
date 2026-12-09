@@ -30,7 +30,7 @@ def validate_actor(actor_dir: Path) -> list[str]:
     except Exception as exc:
         return [f"{actor_dir.name}: invalid .actor/actor.json ({exc})"]
 
-    for key in ("actorSpecification", "name", "title", "version", "dockerfile", "input"):
+    for key in ("actorSpecification", "name", "title", "version", "dockerfile", "input", "output"):
         if key not in actor_cfg:
             errors.append(f"{actor_dir.name}: .actor/actor.json missing '{key}'")
 
@@ -40,7 +40,7 @@ def validate_actor(actor_dir: Path) -> list[str]:
 
     # Check referenced files relative to .actor/
     dot_actor = actor_dir / ".actor"
-    for ref_key in ("dockerfile", "input", "readme"):
+    for ref_key in ("dockerfile", "input", "output", "readme"):
         rel = actor_cfg.get(ref_key)
         if rel:
             target = (dot_actor / rel).resolve()
