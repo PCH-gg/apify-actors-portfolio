@@ -1,0 +1,174 @@
+"""Daily Apify Cloud smoke checker & optional Feishu/DingTalk/Slack webhook notifier.
+
+Uses Python standard library only so it runs cleanly in GitHub Actions or any VPS.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from typing import Any
+
+SMOKE_SPECS: list[dict[str, Any]] = [
+    {
+        "actor_name": "b2b-domain-gtm-enricher",
+        "input": {
+            "domains": ["stripe.com", "linear.app"],
+            "checkAtsJobs": True,
+            "checkTrustCenter": True,
+            "checkAiReadiness": True,
+            "checkSitemapFreshness": True,
+            "maxConcurrency": 4,
+            "requestTimeoutSecs": 12,
+        },
+        "expected_min_items": 2,
+        "required_fields": [
+            "domain",
+            "isReachable",
+            "gtmMotion",
+            "emailProvider",
+            "icpScore",
+            "icpTier",
+            "signalSummary",
+        ],
+    }
+]
+
+
+def _http_json(
+    url: str,
+    *,
+    method: str = "GET",
+    headers: dict[str, str] | None = None,
+    body: dict[str, Any] | None = None,
+    timeout: int = 120,
+) -> Any:
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req_headers = {"Accept": "application/json"}
+    if body is not None:
+        req_headers["Content-Type"] = "application/json"
+    if headers:
+        req_headers.update(headers)
+    req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _notify_webhook(webhook_url: str, title: str, message: str) -> None:
+    if not webhook_url:
+        return
+    # Compatible payload across Feishu/Lark, DingTalk, Slack, and Discord
+    if "feishu.cn" in webhook_url or "larksuite.com" in webhook_url:
+        payload: dict[str, Any] = {
+            "msg_type": "text",
+            "content": {"text": f"[{title}]\n{message}"},
+        }
+    elif "dingtalk.com" in webhook_url:
+        payload = {
+            "msgtype": "text",
+            "text": {"content": f"[{title}]\n{message}"},
+        }
+    elif "discord.com" in webhook_url:
+        payload = {"content": f"**{title}**\n{message}"}
+    else:
+        payload = {"text": f"*{title}*\n{message}"}
+
+    try:
+        _http_json(webhook_url, method="POST", body=payload, timeout=15)
+    except Exception as exc:
+        print(f"Warning: webhook notification failed: {exc}", file=sys.stderr)
+
+
+def main() -> int:
+    token = os.environ.get("APIFY_TOKEN", "").strip()
+    webhook_url = os.environ.get("ALERT_WEBHOOK_URL", "").strip()
+    if not token:
+        print("Error: APIFY_TOKEN environment variable is required.", file=sys.stderr)
+        return 2
+
+    auth_headers = {"Authorization": f"Bearer {token}"}
+
+    try:
+        me = _http_json("https://api.apify.com/v2/users/me", headers=auth_headers, timeout=30)
+        username = (me.get("data") or {}).get("username")
+        if not username:
+            raise RuntimeError(f"Could not resolve Apify username from /v2/users/me: {me}")
+    except Exception as exc:
+        msg = f"Failed to authenticate with Apify API: {exc}"
+        print(msg, file=sys.stderr)
+        _notify_webhook(webhook_url, "Apify Smoke Auth Error", msg)
+        return 1
+
+    failures: list[str] = []
+    summaries: list[str] = []
+
+    for spec in SMOKE_SPECS:
+        actor_slug = f"{username}~{spec['actor_name']}"
+        url = (
+            f"https://api.apify.com/v2/acts/{actor_slug}/run-sync-get-dataset-items"
+            f"?memory=256&timeout=90"
+        )
+        print(f"Running smoke test for {actor_slug} ...")
+        try:
+            items = _http_json(
+                url,
+                method="POST",
+                headers=auth_headers,
+                body=spec["input"],
+                timeout=120,
+            )
+            if not isinstance(items, list):
+                failures.append(f"{actor_slug}: expected JSON list, got {type(items).__name__}")
+                continue
+            if len(items) < spec["expected_min_items"]:
+                failures.append(
+                    f"{actor_slug}: expected >= {spec['expected_min_items']} items, got {len(items)}"
+                )
+                continue
+
+            missing_fields: set[str] = set()
+            reachable_ok = 0
+            for item in items:
+                for field in spec["required_fields"]:
+                    if field not in item:
+                        missing_fields.add(field)
+                if item.get("isReachable") and int(item.get("icpScore") or 0) >= 30:
+                    reachable_ok += 1
+
+            if missing_fields:
+                failures.append(f"{actor_slug}: schema drift, missing fields {sorted(missing_fields)}")
+            elif reachable_ok < spec["expected_min_items"]:
+                failures.append(
+                    f"{actor_slug}: only {reachable_ok}/{len(items)} smoke domains reached ICP >= 30"
+                )
+            else:
+                summaries.append(
+                    f"{actor_slug}: OK ({len(items)} items, scores={[i.get('icpScore') for i in items]})"
+                )
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")[:300]
+            failures.append(f"{actor_slug}: HTTP {exc.code} -> {err_body}")
+        except Exception as exc:
+            failures.append(f"{actor_slug}: {type(exc).__name__}: {exc}")
+
+    if failures:
+        report = "\n".join(f"- {f}" for f in failures)
+        print(f"SMOKE CHECK FAILED:\n{report}", file=sys.stderr)
+        _notify_webhook(webhook_url, "Apify Daily Smoke FAILED", report)
+        # Write failure report for GitHub Actions issue creation
+        with open("smoke_failure_report.md", "w", encoding="utf-8") as fh:
+            fh.write("## Daily Apify Cloud Smoke Check Failed\n\n")
+            fh.write(report + "\n\n")
+            fh.write("Action: Inspect logs and trigger Antigravity self-healing fix PR.\n")
+        return 1
+
+    ok_report = "\n".join(f"- {s}" for s in summaries)
+    print(f"ALL SMOKE CHECKS PASSED:\n{ok_report}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

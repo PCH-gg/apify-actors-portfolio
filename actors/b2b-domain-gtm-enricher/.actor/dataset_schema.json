@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "actorSpecification": 1,
+  "fields": {
+    "domain": { "type": "string", "title": "Domain" },
+    "isReachable": { "type": "boolean", "title": "Reachable" },
+    "httpStatus": { "type": ["integer", "null"], "title": "HTTP Status" },
+    "finalUrl": { "type": ["string", "null"], "title": "Final URL" },
+    "pageTitle": { "type": ["string", "null"], "title": "Page Title" },
+    "gtmMotion": { "type": "string", "title": "GTM Motion" },
+    "hasPricingPage": { "type": "boolean", "title": "Has Pricing Page" },
+    "pricingUrl": { "type": ["string", "null"], "title": "Pricing URL" },
+    "atsProvider": { "type": ["string", "null"], "title": "ATS Provider" },
+    "openJobCount": { "type": "integer", "title": "Open Jobs" },
+    "engineeringJobCount": { "type": "integer", "title": "Engineering Jobs" },
+    "salesGtmJobCount": { "type": "integer", "title": "Sales & GTM Jobs" },
+    "hiringVelocitySignal": { "type": "string", "title": "Hiring Signal" },
+    "hasTrustCenter": { "type": "boolean", "title": "Has Trust Center" },
+    "trustCenterPlatform": { "type": ["string", "null"], "title": "Trust Platform" },
+    "complianceBadgesCsv": { "type": "string", "title": "Compliance Badges" },
+    "emailProvider": { "type": "string", "title": "Email Provider" },
+    "hasSpf": { "type": "boolean", "title": "SPF" },
+    "hasDmarc": { "type": "boolean", "title": "DMARC" },
+    "dmarcPolicy": { "type": ["string", "null"], "title": "DMARC Policy" },
+    "dnsHiddenSaasStackCsv": { "type": "string", "title": "DNS Hidden SaaS Stack" },
+    "techStackCsv": { "type": "string", "title": "Web Tech Stack" },
+    "paymentProvidersCsv": { "type": "string", "title": "Payments" },
+    "hasLlmsTxt": { "type": "boolean", "title": "Has llms.txt" },
+    "activityStatus": { "type": "string", "title": "Site Activity" },
+    "latestContentUpdateDate": { "type": ["string", "null"], "title": "Latest Update" },
+    "publicBusinessEmailsCsv": { "type": "string", "title": "Public Business Emails" },
+    "linkedinCompanyUrl": { "type": ["string", "null"], "title": "LinkedIn" },
+    "icpScore": { "type": "integer", "title": "ICP Score (0-100)" },
+    "icpTier": { "type": "string", "title": "ICP Tier" },
+    "signalSummary": { "type": "string", "title": "Signal Summary" }
+  },
+  "views": {
+    "overview": {
+      "title": "GTM Signal Overview (Clay / CSV Ready)",
+      "transformation": {
+        "fields": [
+          "domain",
+          "icpScore",
+          "icpTier",
+          "gtmMotion",
+          "atsProvider",
+          "openJobCount",
+          "hasTrustCenter",
+          "trustCenterPlatform",
+          "complianceBadgesCsv",
+          "emailProvider",
+          "dnsHiddenSaasStackCsv",
+          "paymentProvidersCsv",
+          "activityStatus",
+          "signalSummary"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "icpScore": { "label": "ICP Score", "format": "number" },
+          "icpTier": { "label": "Tier", "format": "text" },
+          "gtmMotion": { "label": "GTM Motion", "format": "text" },
+          "atsProvider": { "label": "ATS", "format": "text" },
+          "openJobCount": { "label": "Open Jobs", "format": "number" },
+          "hasTrustCenter": { "label": "Trust Center", "format": "boolean" },
+          "trustCenterPlatform": { "label": "Trust Platform", "format": "text" },
+          "complianceBadgesCsv": { "label": "Compliance", "format": "text" },
+          "emailProvider": { "label": "Email Host", "format": "text" },
+          "dnsHiddenSaasStackCsv": { "label": "Hidden SaaS (DNS)", "format": "text" },
+          "paymentProvidersCsv": { "label": "Payments", "format": "text" },
+          "activityStatus": { "label": "Activity", "format": "text" },
+          "signalSummary": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}

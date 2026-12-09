@@ -1,0 +1,67 @@
+name: Daily Apify Cloud Smoke Monitor
+
+on:
+  schedule:
+    # Runs daily at 02:00 UTC (10:00 Beijing Time)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  smoke-monitor:
+    name: Run Lightweight Production Smoke Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check APIFY_TOKEN Secret
+        id: check_token
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "APIFY_TOKEN not set; skipping smoke check."
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Execute Daily Smoke Check
+        if: steps.check_token.outputs.has_token == 'true'
+        id: smoke
+        continue-on-error: true
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: python3 scripts/smoke_check_apify.py
+
+      - name: Auto-Open Self-Healing GitHub Issue on Failure
+        if: steps.check_token.outputs.has_token == 'true' && steps.smoke.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.existsSync('smoke_failure_report.md')
+              ? fs.readFileSync('smoke_failure_report.md', 'utf8')
+              : 'Daily Apify smoke check failed. Check Actions logs.';
+            const today = new Date().toISOString().slice(0, 10);
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Auto-Monitor] Apify Smoke Check Failed (${today})`,
+              body,
+              labels: ['bug']
+            });
+
+      - name: Fail Job if Smoke Check Failed
+        if: steps.check_token.outputs.has_token == 'true' && steps.smoke.outcome == 'failure'
+        run: exit 1

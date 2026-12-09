@@ -1,0 +1,80 @@
+name: CI Test & Auto-Deploy Apify Actors
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    name: Validate Schemas & Run Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Actor & Template JSON Schemas
+        run: python3 scripts/validate_portfolio.py
+
+      - name: Run Unit Tests for All Actors
+        run: |
+          for actor_dir in actors/*; do
+            if [ -d "$actor_dir/tests" ]; then
+              echo "=== Testing $actor_dir ==="
+              PYTHONPATH="$actor_dir" python3 -m unittest discover -s "$actor_dir/tests" -p "test_*.py" -v
+            fi
+          done
+
+  deploy-to-apify:
+    name: Auto-Deploy Actors to Apify Cloud
+    needs: validate-and-test
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check APIFY_TOKEN Secret
+        id: check_token
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "APIFY_TOKEN secret is not configured yet. Skipping cloud deploy."
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Apify CLI
+        if: steps.check_token.outputs.has_token == 'true'
+        run: npm install -g apify-cli
+
+      - name: Log in and Push All Actors to Apify Cloud
+        if: steps.check_token.outputs.has_token == 'true'
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          apify login --token "$APIFY_TOKEN"
+          for actor_dir in actors/*; do
+            if [ -f "$actor_dir/.actor/actor.json" ]; then
+              echo "=== Deploying $actor_dir ==="
+              (cd "$actor_dir" && apify push --force)
+            fi
+          done

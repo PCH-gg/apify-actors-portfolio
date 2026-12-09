@@ -1,0 +1,63 @@
+{
+  "title": "B2B Domain GTM & Buying-Intent Enricher Input",
+  "description": "Provide a list of company domains, URLs, or work emails. The Actor normalizes, deduplicates, and enriches each domain across 10 commercial GTM signals using lightweight async HTTP and DNS (no headless browser required).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Target Domains / URLs / Work Emails",
+      "type": "array",
+      "description": "List of company domains (e.g. stripe.com), full URLs (https://linear.app/pricing), or work email addresses (sales@vercel.com). Automatically normalized and deduplicated.",
+      "editor": "stringList",
+      "prefill": [
+        "stripe.com",
+        "linear.app",
+        "vercel.com"
+      ],
+      "minItems": 1
+    },
+    "checkAtsJobs": {
+      "title": "Check Live ATS Open Jobs",
+      "type": "boolean",
+      "description": "Query public ATS job board APIs (Greenhouse, Lever, Ashby, Workable) to count live open roles and engineering/sales hiring mix.",
+      "default": true
+    },
+    "checkTrustCenter": {
+      "title": "Check Trust Center & SOC 2 Compliance",
+      "type": "boolean",
+      "description": "Probe trust/security portals (Vanta, Drata, SafeBase, Secureframe, Sprinto, Whistic) and /.well-known/security.txt for SOC 2 / ISO 27001 / HIPAA readiness.",
+      "default": true
+    },
+    "checkAiReadiness": {
+      "title": "Check AI Readiness (/llms.txt & AI Bot Policy)",
+      "type": "boolean",
+      "description": "Inspect /llms.txt, robots.txt AI crawler permissions (GPTBot, ClaudeBot, PerplexityBot), and JSON-LD structured data.",
+      "default": true
+    },
+    "checkSitemapFreshness": {
+      "title": "Check Sitemap & Content Freshness",
+      "type": "boolean",
+      "description": "Parse /sitemap.xml lastmod timestamps to detect whether the company site is actively maintained or dormant.",
+      "default": true
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrency",
+      "type": "integer",
+      "description": "Number of domains enriched concurrently. Keep at 8-15 for optimal speed inside 256 MB RAM.",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 30
+    },
+    "requestTimeoutSecs": {
+      "title": "HTTP Request Timeout (Seconds)",
+      "type": "integer",
+      "description": "Per-request HTTP timeout in seconds.",
+      "default": 10,
+      "minimum": 3,
+      "maximum": 30
+    }
+  },
+  "required": [
+    "domains"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "name": "B2B Domain 10-Signal GTM Enricher -> Hot ICP Slack Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual / Schedule Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "domainsJson",
+              "value": "[\"stripe.com\", \"linear.app\", \"vercel.com\"]"
+            },
+            {
+              "name": "actorId",
+              "value": "YOUR_APIFY_USERNAME~b2b-domain-gtm-enricher"
+            }
+          ]
+        }
+      },
+      "id": "set-domains",
+      "name": "Set Target Domains",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.apify.com/v2/acts/{{ $json.actorId }}/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ $json.domainsJson }},\n  \"checkAtsJobs\": true,\n  \"checkTrustCenter\": true,\n  \"checkAiReadiness\": true,\n  \"checkSitemapFreshness\": true,\n  \"maxConcurrency\": 10\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "call-apify-actor",
+      "name": "Run B2B Domain GTM Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300],
+      "notes": "Set HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "icp-threshold",
+              "leftValue": "={{ $json.icpScore }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "filter-hot-icp",
+      "name": "Filter Tier 1 Accounts (ICP >= 70)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_FEISHU_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Hot B2B Account Detected: {{ $json.domain }}\\n{{ $json.signalSummary }}\\nPricing: {{ $json.pricingUrl || 'N/A' }} | LinkedIn: {{ $json.linkedinCompanyUrl || 'N/A' }}\"\n}"
+      },
+      "id": "notify-webhook",
+      "name": "Send Alert to Slack / Feishu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 220]
+    }
+  ],
+  "connections": {
+    "Manual / Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Target Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Target Domains": {
+      "main": [
+        [
+          {
+            "node": "Run B2B Domain GTM Enricher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run B2B Domain GTM Enricher": {
+      "main": [
+        [
+          {
+            "node": "Filter Tier 1 Accounts (ICP >= 70)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Tier 1 Accounts (ICP >= 70)": {
+      "main": [
+        [
+          {
+            "node": "Send Alert to Slack / Feishu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

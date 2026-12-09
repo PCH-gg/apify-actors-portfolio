@@ -1,0 +1,24 @@
+# Apify Actors Portfolio (Automated Micro-Data & MCP Tools)
+
+A lightweight, high-margin monorepo of zero-browser, zero-residential-proxy Apify Actors and MCP-ready B2B/regulatory data tools with automated CI/CD, cloud testing, and daily smoke monitoring.
+
+## Portfolio Roster
+
+| # | Actor Directory | Status | Pricing Target (PPE) | Core Architecture |
+| :-: | :--- | :---: | :--- | :--- |
+| 1 | `actors/b2b-domain-gtm-enricher` | Ready for Deploy | `$7.50 / 1,000 domains` | Pure async HTTP/2 + DNS (256 MB RAM) |
+| 2 | `actors/cross-border-safety-mcp` | Planned (T0 #2) | `$3.50–$15 / 1,000` | EU Safety Gate + CPSC + openFDA APIs |
+| 3 | `actors/us-cbp-cross-rulings-mcp` | Planned (T0 #3) | `$6.00–$10 / 1,000` | US CBP CROSS official endpoints |
+
+## Automated Pipeline Overview
+
+- **CI & Auto-Deploy (`.github/workflows/ci-deploy.yml`)**: Runs unit tests and JSON schema validation on every PR/push, then automatically deploys changed Actors to Apify Cloud via `apify/push-actor-action` on pushes to `main`.
+- **Daily Smoke Monitor (`.github/workflows/daily-smoke-check.yml`)**: Runs lightweight daily health checks against deployed Actors on Apify Cloud (`< $0.001/run`) and automatically opens a GitHub Issue + optional webhook notification if any Actor fails or experiences schema drift.
+
+## One-Time Setup Checklist
+
+1. Create a GitHub repository and push this monorepo to `main`.
+2. In GitHub `Settings → Secrets and variables → Actions`, add:
+   - `APIFY_TOKEN` (Required): Your Apify Personal API Token.
+   - `ALERT_WEBHOOK_URL` (Optional): Feishu / DingTalk / Slack / Discord webhook URL for failure or weekly metric digests.
+3. After the first auto-deploy succeeds, open Apify Console → your Actor → **Monetization** → enable **Pay-per-event** and register event `domain-enriched` at `$0.0075` (`$7.50 / 1,000 domains`).
