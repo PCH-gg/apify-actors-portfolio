@@ -34,6 +34,10 @@ def validate_actor(actor_dir: Path) -> list[str]:
         if key not in actor_cfg:
             errors.append(f"{actor_dir.name}: .actor/actor.json missing '{key}'")
 
+    desc = actor_cfg.get("description") or ""
+    if len(desc) > 300:
+        errors.append(f"{actor_dir.name}: .actor/actor.json description exceeds 300 chars ({len(desc)})")
+
     # Check referenced files relative to .actor/
     dot_actor = actor_dir / ".actor"
     for ref_key in ("dockerfile", "input", "readme"):

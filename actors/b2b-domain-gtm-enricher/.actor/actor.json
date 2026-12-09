@@ -2,7 +2,7 @@
   "actorSpecification": 1,
   "name": "b2b-domain-gtm-enricher",
   "title": "B2B Domain GTM & Buying-Intent Enricher (10-in-1)",
-  "description": "Enrich B2B company domains in one fast HTTP/DNS pass: pricing & PLG/sales-led GTM motion, live ATS hiring counts (Greenhouse/Lever/Ashby/Workable), SOC 2 Trust Center & compliance badges, DNS MX/SPF/DMARC & hidden internal SaaS stack, payment/CRM tech stack, llms.txt AI readiness, sitemap freshness, public commercial contacts, and a 0-100 ICP score. Built for Clay, n8n, Make, and AI Agents (MCP).",
+  "description": "Enrich B2B domains in one fast HTTP/DNS pass: pricing & GTM motion, live ATS jobs (Greenhouse/Lever/Ashby), SOC 2 Trust Center, DNS MX/DMARC & hidden SaaS stack, payments/CRM tech stack, llms.txt AI readiness, sitemap freshness & 0-100 ICP score. Built for Clay, n8n & MCP.",
   "version": "0.1",
   "buildTag": "latest",
   "minMemoryMbytes": 256,
