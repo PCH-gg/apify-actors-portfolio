@@ -1,0 +1,63 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type" },
+      "dataset": { "type": "string", "title": "EMA Dataset" },
+      "category": { "type": ["string", "null"], "title": "Category" },
+      "medicineName": { "type": ["string", "null"], "title": "Medicine Name" },
+      "activeSubstance": { "type": ["string", "null"], "title": "Active Substance (INN)" },
+      "emaReference": { "type": ["string", "null"], "title": "EMA Product / EU Number" },
+      "atcCode": { "type": ["string", "null"], "title": "ATC Code" },
+      "status": { "type": ["string", "null"], "title": "Status" },
+      "therapeuticArea": { "type": ["string", "null"], "title": "Therapeutic Area" },
+      "publishedDate": { "type": ["string", "null"], "title": "Published Date" },
+      "lastUpdatedDate": { "type": ["string", "null"], "title": "Last Updated" },
+      "shortageResolution": { "type": ["string", "null"], "title": "Expected Resolution" },
+      "alternativesAvailable": { "type": ["string", "null"], "title": "Alternatives Info" },
+      "officialUrl": { "type": ["string", "null"], "title": "Official EMA URL" },
+      "summaryLine": { "type": "string", "title": "Summary" }
+    },
+    "required": ["recordType", "dataset", "summaryLine"]
+  },
+  "views": {
+    "overview": {
+      "title": "EMA Pharma Intelligence Overview",
+      "transformation": {
+        "fields": [
+          "dataset",
+          "category",
+          "medicineName",
+          "activeSubstance",
+          "emaReference",
+          "atcCode",
+          "status",
+          "therapeuticArea",
+          "lastUpdatedDate",
+          "shortageResolution",
+          "officialUrl",
+          "summaryLine"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "dataset": { "label": "Dataset", "format": "text" },
+          "category": { "label": "Category", "format": "text" },
+          "medicineName": { "label": "Medicine", "format": "text" },
+          "activeSubstance": { "label": "Active Substance", "format": "text" },
+          "emaReference": { "label": "EMA Ref", "format": "text" },
+          "atcCode": { "label": "ATC", "format": "text" },
+          "status": { "label": "Status", "format": "text" },
+          "therapeuticArea": { "label": "Therapeutic Area", "format": "text" },
+          "lastUpdatedDate": { "label": "Updated", "format": "text" },
+          "shortageResolution": { "label": "Resolution", "format": "text" },
+          "officialUrl": { "label": "EMA Link", "format": "link" },
+          "summaryLine": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}

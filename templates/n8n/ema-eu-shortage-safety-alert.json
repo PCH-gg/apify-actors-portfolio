@@ -1,0 +1,51 @@
+{
+  "name": "Daily EU EMA Medicine Shortages & DHPC Safety Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+      },
+      "id": "daily-ema",
+      "name": "Daily EMA Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~ema-eu-pharma-intelligence/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"feed\",\n  \"datasets\": [\"shortages\", \"dhpc_safety\"],\n  \"onlyActiveShortages\": true,\n  \"maxResults\": 30\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-ema-actor",
+      "name": "Fetch Active EMA Shortages & Safety Notices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_FEISHU_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"EMA Alert: {{ $json.summaryLine }}\\nLink: {{ $json.officialUrl }}\"\n}"
+      },
+      "id": "notify-ema",
+      "name": "Notify Pharma Regulatory Team",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Daily EMA Check": { "main": [[{ "node": "Fetch Active EMA Shortages & Safety Notices", "type": "main", "index": 0 }]] },
+    "Fetch Active EMA Shortages & Safety Notices": { "main": [[{ "node": "Notify Pharma Regulatory Team", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

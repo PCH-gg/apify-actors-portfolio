@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EMA EU Pharma Intelligence Output",
+  "description": "Normalized dataset of official European Medicines Agency (EMA) medicine shortages, authorized medicines, orphan drug designations, DHPC safety communications, or consolidated MCP drug dossiers.",
+  "type": "object",
+  "properties": {
+    "emaRecords": {
+      "type": "string",
+      "title": "EMA Pharma Regulatory Dataset",
+      "description": "JSON/CSV dataset containing normalized EMA regulatory intelligence records.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type" },
+      "query": { "type": ["string", "null"], "title": "Query" },
+      "htsno": { "type": ["string", "null"], "title": "HTS Code" },
+      "htsDigits": { "type": "integer", "title": "Code Digits" },
+      "description": { "type": ["string", "null"], "title": "Tariff Description" },
+      "effectiveGeneralRate": { "type": ["string", "null"], "title": "General Duty (MFN)" },
+      "estimatedAdValoremPct": { "type": ["number", "null"], "title": "Ad Valorem %" },
+      "effectiveSpecialRates": { "type": ["string", "null"], "title": "Special FTA Rates" },
+      "freeTradeProgramsCsv": { "type": "string", "title": "FTA Programs" },
+      "effectiveColumn2Rate": { "type": ["string", "null"], "title": "Column 2 Rate" },
+      "unitsCsv": { "type": "string", "title": "Units" },
+      "chapter99CodesCsv": { "type": "string", "title": "Chapter 99 / 301 Codes" },
+      "hasAdditionalTariffRisk": { "type": "boolean", "title": "Additional Tariff Flag" },
+      "relatedNoticeCount": { "type": "integer", "title": "Related Notices" },
+      "officialUrl": { "type": ["string", "null"], "title": "Official URL" },
+      "summaryLine": { "type": "string", "title": "Summary" }
+    },
+    "required": ["recordType", "summaryLine"]
+  },
+  "views": {
+    "overview": {
+      "title": "US HTSUS Tariff & Duty Overview",
+      "transformation": {
+        "fields": [
+          "recordType",
+          "htsno",
+          "description",
+          "effectiveGeneralRate",
+          "estimatedAdValoremPct",
+          "freeTradeProgramsCsv",
+          "effectiveColumn2Rate",
+          "chapter99CodesCsv",
+          "hasAdditionalTariffRisk",
+          "unitsCsv",
+          "summaryLine"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "recordType": { "label": "Type", "format": "text" },
+          "htsno": { "label": "HTS Code", "format": "text" },
+          "description": { "label": "Description", "format": "text" },
+          "effectiveGeneralRate": { "label": "General (MFN)", "format": "text" },
+          "estimatedAdValoremPct": { "label": "Rate %", "format": "number" },
+          "freeTradeProgramsCsv": { "label": "FTA Eligible", "format": "text" },
+          "effectiveColumn2Rate": { "label": "Col 2", "format": "text" },
+          "chapter99CodesCsv": { "label": "Ch. 99 / 301", "format": "text" },
+          "hasAdditionalTariffRisk": { "label": "Addl Tariff", "format": "boolean" },
+          "unitsCsv": { "label": "Units", "format": "text" },
+          "summaryLine": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}

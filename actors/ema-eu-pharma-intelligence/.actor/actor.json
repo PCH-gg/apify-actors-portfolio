@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "ema-eu-pharma-intelligence",
+  "title": "EMA EU Medicines, Shortages, Orphan Drugs & Safety Alerts",
+  "description": "Query official European Medicines Agency (EMA) twice-daily JSON feeds: EU Medicine Supply Shortages, Authorized Medicines (EPAR), Orphan Drug Designations & DHPC Safety Warnings. Supports unified monitoring feeds and 1-call MCP Drug Dossiers. Zero browser, official EU open data.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

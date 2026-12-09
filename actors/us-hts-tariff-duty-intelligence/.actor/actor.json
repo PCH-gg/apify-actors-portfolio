@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "us-hts-tariff-duty-intelligence",
+  "title": "US HTSUS Tariff Schedule & Trade Duty Intelligence (MCP)",
+  "description": "Query official USITC HTSUS 8/10-digit tariff codes with automatic parent duty-rate inheritance (General MFN, Special FTA, Column 2, Chapter 99 Section 301 footnotes) plus live US Federal Register Section 301/232 & AD/CVD tariff notices. Built for importers, customs brokers & MCP AI agents.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

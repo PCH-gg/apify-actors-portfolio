@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "US HTSUS Tariff & Trade Duty Intelligence Output",
+  "description": "Structured dataset of official USITC HTSUS tariff lines with resolved duty rates and FTA codes, or Federal Register Section 301/232/AD-CVD trade notices.",
+  "type": "object",
+  "properties": {
+    "tariffRecords": {
+      "type": "string",
+      "title": "HTSUS Tariff & Trade Duty Dataset",
+      "description": "JSON/CSV dataset containing normalized USITC HTSUS tariff schedules and/or Federal Register trade actions.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

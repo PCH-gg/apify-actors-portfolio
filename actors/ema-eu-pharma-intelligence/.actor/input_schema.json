@@ -1,0 +1,68 @@
+{
+  "title": "EMA EU Pharma Intelligence Input",
+  "description": "Fetch normalized European Medicines Agency (EMA) supply shortages, authorized medicines, orphan drug designations, and DHPC safety communications, or build 1-call MCP drug regulatory dossiers.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Run Mode",
+      "type": "string",
+      "description": "'feed' emits normalized records across selected EMA datasets. 'drug_dossier' aggregates all 4 EMA databases into one EU regulatory dossier per active substance/drug query (ideal for MCP AI Agents).",
+      "enum": ["feed", "drug_dossier"],
+      "enumTitles": [
+        "EMA Regulatory Feed (Shortages / Medicines / Orphans / DHPC)",
+        "MCP Drug Regulatory Dossier (Consolidated per Drug/INN)"
+      ],
+      "default": "feed",
+      "prefill": "feed"
+    },
+    "datasets": {
+      "title": "Official EMA Datasets",
+      "type": "array",
+      "description": "Select which official twice-daily EMA JSON feeds to include.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["shortages", "medicines", "orphan_designations", "dhpc_safety"]
+      },
+      "default": ["shortages", "dhpc_safety", "medicines"],
+      "prefill": ["shortages", "dhpc_safety", "medicines"]
+    },
+    "keywords": {
+      "title": "Drug Names / Active Substances / Therapeutic Areas / ATC Codes",
+      "type": "array",
+      "description": "In 'feed' mode: filter records matching any keyword (leave empty for latest records). In 'drug_dossier' mode: each entry produces one consolidated EU regulatory dossier.",
+      "editor": "stringList",
+      "prefill": ["ustekinumab", "doxorubicin", "olipudase"]
+    },
+    "categoryFilter": {
+      "title": "Category Filter",
+      "type": "string",
+      "description": "Filter by Human or Veterinary medicines.",
+      "enum": ["all", "Human", "Veterinary"],
+      "default": "all"
+    },
+    "onlyActiveShortages": {
+      "title": "Exclude Resolved Shortages",
+      "type": "boolean",
+      "description": "When scanning EMA shortages, skip items marked 'Shortage resolved'.",
+      "default": false
+    },
+    "updatedSince": {
+      "title": "Updated / Published Since (YYYY-MM-DD, Optional)",
+      "type": "string",
+      "description": "Optional ISO date cutoff to fetch only recent updates (great for weekly scheduled runs).",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxResults": {
+      "title": "Max Results (Feed Mode)",
+      "type": "integer",
+      "description": "Maximum total records to emit in 'feed' mode.",
+      "default": 80,
+      "minimum": 1,
+      "maximum": 3000
+    }
+  },
+  "required": []
+}

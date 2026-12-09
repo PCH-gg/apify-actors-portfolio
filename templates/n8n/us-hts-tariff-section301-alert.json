@@ -1,0 +1,51 @@
+{
+  "name": "Weekly US Section 301 / HTSUS Tariff Change Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] }
+      },
+      "id": "weekly-tariff",
+      "name": "Weekly Tariff Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~us-hts-tariff-duty-intelligence/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"tariff_alerts\",\n  \"queries\": [\"section 301 tariff\", \"antidumping duty\"],\n  \"maxResultsPerQuery\": 10\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "run-hts-actor",
+      "name": "Fetch US Federal Register Tariff Actions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_FEISHU_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"US Tariff Update: {{ $json.summaryLine }}\\nLink: {{ $json.officialUrl }}\"\n}"
+      },
+      "id": "notify-tariff",
+      "name": "Send Trade Compliance Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Weekly Tariff Check": { "main": [[{ "node": "Fetch US Federal Register Tariff Actions", "type": "main", "index": 0 }]] },
+    "Fetch US Federal Register Tariff Actions": { "main": [[{ "node": "Send Trade Compliance Alert", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

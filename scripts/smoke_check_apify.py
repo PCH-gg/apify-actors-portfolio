@@ -60,6 +60,47 @@ SMOKE_SPECS: list[dict[str, Any]] = [
         "score_field": "complianceRiskScore",
         "min_score": 30,
     },
+    {
+        "actor_name": "us-hts-tariff-duty-intelligence",
+        "input": {
+            "mode": "hts_lookup",
+            "queries": ["8507.60"],
+            "includeRelatedTradeNotices": True,
+            "onlyTenDigitCodes": False,
+            "maxResultsPerQuery": 10,
+        },
+        "expected_min_items": 3,
+        "required_fields": [
+            "recordType",
+            "htsno",
+            "description",
+            "effectiveGeneralRate",
+            "summaryLine",
+        ],
+        "score_field": None,
+        "min_score": 0,
+    },
+    {
+        "actor_name": "ema-eu-pharma-intelligence",
+        "input": {
+            "mode": "feed",
+            "datasets": ["shortages", "dhpc_safety"],
+            "keywords": [],
+            "onlyActiveShortages": False,
+            "maxResults": 10,
+        },
+        "expected_min_items": 5,
+        "required_fields": [
+            "recordType",
+            "dataset",
+            "medicineName",
+            "status",
+            "officialUrl",
+            "summaryLine",
+        ],
+        "score_field": None,
+        "min_score": 0,
+    },
 ]
 
 
@@ -170,13 +211,13 @@ def main() -> int:
 
             missing_fields: set[str] = set()
             valid_score_count = 0
-            score_field = spec.get("score_field", "icpScore")
-            min_score = int(spec.get("min_score", 30))
+            score_field = spec.get("score_field")
+            min_score = int(spec.get("min_score", 0))
             for item in items:
                 for field in spec["required_fields"]:
                     if field not in item:
                         missing_fields.add(field)
-                if int(item.get(score_field) or 0) >= min_score:
+                if not score_field or int(item.get(score_field) or 0) >= min_score:
                     valid_score_count += 1
 
             if missing_fields:
@@ -186,9 +227,8 @@ def main() -> int:
                     f"{actor_slug}: only {valid_score_count}/{len(items)} items reached {score_field} >= {min_score}"
                 )
             else:
-                summaries.append(
-                    f"{actor_slug}: OK ({len(items)} items, scores={[i.get(score_field) for i in items[:5]]})"
-                )
+                extra = f", scores={[i.get(score_field) for i in items[:5]]}" if score_field else ""
+                summaries.append(f"{actor_slug}: OK ({len(items)} items{extra})")
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:300]
             failures.append(f"{actor_slug}: HTTP {exc.code} -> {err_body}")

@@ -8,7 +8,8 @@ A lightweight, high-margin monorepo of zero-browser, zero-residential-proxy Apif
 | :-: | :--- | :--- | :---: | :--- | :--- |
 | 1 | `actors/b2b-domain-gtm-enricher` | `pch-gg/b2b-domain-gtm-enricher` | Live & Monetized | `$7.50 / 1,000 domains` (`domain-enriched`) | Pure async HTTP/2 + DNS (256 MB RAM) |
 | 2 | `actors/cross-border-product-safety-mcp` | `pch-gg/eu-us-product-safety-recalls` | Deployed & Verified | `$5.00 / 1,000 records` (`safety-record`) | Official EU Safety Gate XML + openFDA + CPSC APIs |
-| 3 | `actors/us-cbp-cross-rulings-mcp` | Planned (T0 #3) | Planned | `$6.00–$10 / 1,000` | US CBP CROSS official endpoints |
+| 3 | `actors/us-hts-tariff-duty-intelligence` | `pch-gg/us-hts-tariff-duty-intelligence` | Deployed & Verified | `$6.00 / 1,000 records` (`tariff-record`) | Official USITC HTSUS + Federal Register JSON APIs |
+| 4 | `actors/ema-eu-pharma-intelligence` | `pch-gg/ema-eu-pharma-intelligence` | Deployed & Verified | `$6.00 / 1,000 records` (`ema-record`) | Official EMA Twice-Daily JSON Feeds (4 databases) |
 
 ## Automated Pipeline Overview
 

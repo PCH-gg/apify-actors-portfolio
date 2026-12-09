@@ -1,0 +1,58 @@
+{
+  "title": "US HTSUS Tariff Schedule & Trade Duty Intelligence Input",
+  "description": "Look up live official USITC HTSUS tariff codes with auto-inherited parent duty rates and FTA programs, or monitor Federal Register Section 301/232 and AD/CVD tariff notices.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Run Mode",
+      "type": "string",
+      "description": "'hts_lookup' searches official USITC HTSUS tariff schedules and auto-inherits parent duty rates onto 10-digit statistical codes (plus optional related Federal Register notices). 'tariff_alerts' pulls latest official Federal Register Section 301 / 232 / AD-CVD tariff actions.",
+      "enum": ["hts_lookup", "tariff_alerts"],
+      "enumTitles": [
+        "HTSUS Tariff & Duty Lookup (USITC + Related Trade Notices)",
+        "Federal Register Tariff & Section 301/AD-CVD Alerts Feed"
+      ],
+      "default": "hts_lookup",
+      "prefill": "hts_lookup"
+    },
+    "queries": {
+      "title": "HTS Codes or Product Keywords",
+      "type": "array",
+      "description": "Enter HTS prefixes (e.g. '8507.60', '8471.30', '6109.10') or product terms (e.g. 'lithium-ion batteries', 'solar cells').",
+      "editor": "stringList",
+      "prefill": [
+        "8507.60",
+        "8471.30"
+      ]
+    },
+    "includeRelatedTradeNotices": {
+      "title": "Attach Related Federal Register Tariff Notices",
+      "type": "boolean",
+      "description": "In 'hts_lookup' mode, also query the Federal Register API for matching Section 301, Section 232, or AD/CVD trade notices.",
+      "default": true
+    },
+    "onlyTenDigitCodes": {
+      "title": "Only Leaf 8/10-Digit Tariff Lines",
+      "type": "boolean",
+      "description": "Skip 4/6-digit parent headers and emit only actionable 8-digit and 10-digit import tariff lines (with parent duty rates already inherited).",
+      "default": false
+    },
+    "dateFrom": {
+      "title": "Federal Register Start Date (YYYY-MM-DD, Optional)",
+      "type": "string",
+      "description": "Optional start publication date for Federal Register tariff alerts (e.g. '2026-01-01').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxResultsPerQuery": {
+      "title": "Max Results Per Query",
+      "type": "integer",
+      "description": "Maximum tariff lines or Federal Register notices emitted per query.",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 200
+    }
+  },
+  "required": []
+}
