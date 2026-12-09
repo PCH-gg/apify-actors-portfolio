@@ -155,6 +155,9 @@ def parse_usitc_hts_rows(
             p for p in [*(a["description"] for a in stack if a["description"]), desc] if p
         )
 
+        digits_only = re.sub(r"\D", "", htsno)
+        digit_len = len(digits_only)
+
         node_state = {
             "indent": indent,
             "htsno": htsno,
@@ -165,10 +168,10 @@ def parse_usitc_hts_rows(
             "effectiveColumn2Rate": eff_other,
             "chapter99Codes": inherited_ch99,
         }
-        stack.append(node_state)
+        # Only non-leaf headers / 8-digit statutory subheadings can be structural ancestors.
+        if digit_len < 10:
+            stack.append(node_state)
 
-        digits_only = re.sub(r"\D", "", htsno)
-        digit_len = len(digits_only)
         if not htsno:
             continue
         if only_leaf_codes and digit_len < 8:
@@ -178,7 +181,8 @@ def parse_usitc_hts_rows(
         units = [str(u).strip() for u in units_raw if str(u).strip()] if isinstance(units_raw, list) else []
         ad_valorem = parse_ad_valorem_pct(eff_general)
         fta_programs = parse_fta_programs(eff_special)
-        has_addl_risk = bool(inherited_ch99 or row.get("additionalDuties") or notices)
+        has_tagged_notice = any(bool(n.get("tags")) for n in notices)
+        has_addl_risk = bool(inherited_ch99 or row.get("additionalDuties") or has_tagged_notice)
 
         official_url = f"https://hts.usitc.gov/search?query={urllib.parse.quote(htsno)}"
         summary_parts = [f"HTS {htsno}"]

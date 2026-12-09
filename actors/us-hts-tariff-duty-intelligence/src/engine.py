@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import urllib.parse
 from dataclasses import dataclass, field
 from typing import Any
@@ -13,6 +14,13 @@ from .parsers import parse_federal_register_notices, parse_usitc_hts_rows
 
 USITC_SEARCH_URL = "https://hts.usitc.gov/reststop/search"
 FEDERAL_REGISTER_URL = "https://www.federalregister.gov/api/v1/documents.json"
+TRADE_AGENCY_SLUGS: tuple[str, ...] = (
+    "trade-representative-office-of-united-states",
+    "international-trade-administration",
+    "international-trade-commission",
+    "u-s-customs-and-border-protection",
+    "industry-and-security-bureau",
+)
 
 
 @dataclass(slots=True)
@@ -25,6 +33,15 @@ class TariffQueryConfig:
     max_results_per_query: int = 25
 
 
+def _format_fr_term(term: str) -> str:
+    t = term.strip()
+    if not t or '"' in t or " AND " in t or " OR " in t:
+        return t
+    if re.fullmatch(r"\d{4}(?:\.\d{2}){0,3}", t) or len(t.split()) == 2:
+        return f'"{t}"'
+    return t
+
+
 async def _fetch_federal_register(
     http: HttpClientProtocol,
     term: str,
@@ -34,8 +51,10 @@ async def _fetch_federal_register(
     params: list[tuple[str, str]] = [
         ("per_page", str(min(max(per_page, 1), 50))),
         ("order", "newest"),
-        ("conditions[term]", term),
+        ("conditions[term]", _format_fr_term(term)),
     ]
+    for slug in TRADE_AGENCY_SLUGS:
+        params.append(("conditions[agencies][]", slug))
     if date_from:
         params.append(("conditions[publication_date][gte]", date_from))
     url = f"{FEDERAL_REGISTER_URL}?{urllib.parse.urlencode(params)}"
@@ -56,7 +75,7 @@ async def _fetch_usitc_hts(
 ) -> list[dict[str, Any]]:
     url = f"{USITC_SEARCH_URL}?{urllib.parse.urlencode({'keyword': query})}"
     fr_coro = (
-        _fetch_federal_register(http, f"tariff {query}", cfg.date_from, per_page=5)
+        _fetch_federal_register(http, query, cfg.date_from, per_page=5)
         if cfg.include_related_trade_notices
         else asyncio.sleep(0, result=[])
     )
@@ -93,7 +112,7 @@ async def run_tariff_query(
 ) -> list[dict[str, Any]]:
     queries = [q.strip() for q in cfg.queries if q.strip()]
     if not queries:
-        queries = ["section 301 tariff"] if cfg.mode == "tariff_alerts" else ["8507.60"]
+        queries = ["Section 301"] if cfg.mode == "tariff_alerts" else ["8507.60"]
 
     sem = asyncio.Semaphore(5)
 

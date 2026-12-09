@@ -23,7 +23,7 @@ async def main() -> None:
             mode = "hts_lookup"
 
         raw_queries = actor_input.get("queries") or (
-            ["8507.60", "8471.30"] if mode == "hts_lookup" else ["section 301 tariff"]
+            ["8507.60", "8471.30"] if mode == "hts_lookup" else ["Section 301"]
         )
         if isinstance(raw_queries, str):
             raw_queries = [q.strip() for q in raw_queries.split(",") if q.strip()]

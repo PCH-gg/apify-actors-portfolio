@@ -67,8 +67,10 @@ SAMPLE_FR_PAYLOAD = {
 class FakeHttpClient:
     def __init__(self, responses: dict[str, HttpResponse]) -> None:
         self._responses = responses
+        self.requested_urls: list[str] = []
 
     async def get(self, url: str, *, timeout: float = 20.0) -> HttpResponse:
+        self.requested_urls.append(url)
         for prefix, resp in self._responses.items():
             if url.startswith(prefix):
                 return resp
@@ -97,7 +99,8 @@ class TestTariffParsers(unittest.TestCase):
         self.assertEqual(leaf["effectiveColumn2Rate"], "40%")
         self.assertEqual(leaf["rateInheritedFrom"], "8507.60.00")
         self.assertIn("9903.88.03", leaf["chapter99Codes"])
-        self.assertIn("Lithium-ion batteries > For electrically powered vehicles > Battery energy storage systems", leaf["parentBreadcrumb"])
+        # 10-digit sibling 8507.60.00.10 must NOT falsely appear in 8507.60.00.30's parent breadcrumb
+        self.assertEqual(leaf["parentBreadcrumb"], "Lithium-ion batteries > Battery energy storage systems")
 
     def test_federal_register_parser(self) -> None:
         notices = parse_federal_register_notices(SAMPLE_FR_PAYLOAD, query="section 301")
@@ -131,10 +134,13 @@ class TestTariffEngine(unittest.TestCase):
         self.assertEqual(hts_items[0]["relatedNoticeCount"], 1)
 
         alert_items = asyncio.run(
-            run_tariff_query(http, TariffQueryConfig(mode="tariff_alerts", queries=["section 301"]))
+            run_tariff_query(http, TariffQueryConfig(mode="tariff_alerts", queries=["Section 301"]))
         )
         self.assertEqual(len(alert_items), 1)
         self.assertEqual(alert_items[0]["recordType"], "federal_register_tariff_notice")
+        fr_urls = [u for u in http.requested_urls if u.startswith("https://www.federalregister.gov/")]
+        self.assertTrue(any("trade-representative-office-of-united-states" in u for u in fr_urls))
+        self.assertTrue(any("%22Section+301%22" in u for u in fr_urls))
 
 
 if __name__ == "__main__":
