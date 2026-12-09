@@ -45,10 +45,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
-          node-version: '22'
+          python-version: '3.12'
 
       - name: Check APIFY_TOKEN Secret
         id: check_token
@@ -62,19 +62,8 @@ jobs:
             echo "has_token=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install Apify CLI
-        if: steps.check_token.outputs.has_token == 'true'
-        run: npm install -g apify-cli
-
-      - name: Log in and Push All Actors to Apify Cloud
+      - name: Deploy All Actors via Apify REST API v2
         if: steps.check_token.outputs.has_token == 'true'
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-        run: |
-          apify login --token "$APIFY_TOKEN"
-          for actor_dir in actors/*; do
-            if [ -f "$actor_dir/.actor/actor.json" ]; then
-              echo "=== Deploying $actor_dir ==="
-              (cd "$actor_dir" && apify push --force)
-            fi
-          done
+        run: python3 scripts/deploy_actor_api.py actors/*
