@@ -77,8 +77,9 @@ async def _probe_ats_jobs(
         if provider not in seen_providers:
             candidates.append((provider, template.format(slug=slug)))
 
-    async def _try_one(provider: str, url: str) -> dict[str, Any] | None:
-        resp = await http.get(url, max_bytes=384 * 1024, timeout=6.0)
+    async def _try_one(provider: str, url: str, is_detected: bool) -> dict[str, Any] | None:
+        # Large enterprise job boards (e.g. Stripe/Datadog) can exceed 1 MB of JSON
+        resp = await http.get(url, max_bytes=3 * 1024 * 1024, timeout=8.0)
         if not resp.ok or not resp.text:
             return None
         try:
@@ -88,10 +89,15 @@ async def _probe_ats_jobs(
         parsed = parse_ats_jobs_payload(provider, payload)
         if parsed is None:
             return None
+        # Ignore empty 0-job stubs on guessed slugs (e.g. inactive Workable accounts)
+        if not is_detected and parsed["openJobCount"] == 0:
+            return None
         parsed["atsBoardApiUrl"] = url
         return parsed
 
-    results = await asyncio.gather(*(_try_one(p, u) for p, u in candidates))
+    results = await asyncio.gather(
+        *(_try_one(p, u, p == detected_provider) for p, u in candidates)
+    )
     valid = [r for r in results if r is not None]
     if valid:
         # Prefer detected provider or the board with the highest open job count
@@ -129,11 +135,15 @@ async def _probe_trust_center(
     trust_urls: list[str] = []
     if homepage_trust_url:
         trust_urls.append(homepage_trust_url)
-    for candidate in (f"https://trust.{apex_domain}", f"https://security.{apex_domain}"):
+    for candidate in (
+        f"https://trust.{apex_domain}",
+        f"{base_origin}/security",
+        f"https://security.{apex_domain}",
+    ):
         if candidate not in trust_urls:
             trust_urls.append(candidate)
 
-    trust_coros = [http.get(u, max_bytes=128 * 1024, timeout=6.0) for u in trust_urls[:2]]
+    trust_coros = [http.get(u, max_bytes=256 * 1024, timeout=6.0) for u in trust_urls[:3]]
     responses = await asyncio.gather(sec_txt_coro, *trust_coros)
 
     sec_txt_resp = responses[0]
