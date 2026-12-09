@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "eu-us-product-safety-recalls",
+  "title": "EU Safety Gate (RAPEX) + US CPSC & FDA Product Recalls Monitor (MCP)",
+  "description": "Monitor EU Safety Gate (all non-food categories: toys, electronics, cosmetics, appliances), US openFDA & US CPSC product recalls in one unified JSON/CSV feed or run instant MCP product compliance pre-checks for Amazon, Shopify & EU GPSR teams. Zero browser, official public feeds.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

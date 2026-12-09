@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "EU Safety Gate + US CPSC & FDA Product Safety Output",
+  "description": "Unified dataset of normalized EU Safety Gate (all non-food categories), US openFDA, and US CPSC recall alerts or product compliance pre-check risk reports.",
+  "type": "object",
+  "properties": {
+    "safetyRecords": {
+      "type": "string",
+      "title": "Product Safety & Recall Dataset",
+      "description": "Structured JSON/CSV dataset of normalized cross-border product recalls or compliance risk reports.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "title": "EU Safety Gate + US CPSC & FDA Product Recalls Input",
+  "description": "Fetch normalized EU Safety Gate (all non-food consumer categories), US openFDA, and US CPSC recall alerts, or run multi-jurisdiction product compliance pre-checks.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Run Mode",
+      "type": "string",
+      "description": "'feed' returns individual normalized recall alerts across EU and US sources. 'compliance_check' evaluates specific product queries and returns a 0-100 regulatory risk report per product (ideal for MCP AI Agents).",
+      "enum": ["feed", "compliance_check"],
+      "enumTitles": [
+        "Regulatory Feed (Normalized Recall Alerts)",
+        "MCP Product Compliance Pre-Check (Risk Report per Product)"
+      ],
+      "default": "feed",
+      "prefill": "feed"
+    },
+    "sources": {
+      "title": "Official Data Sources",
+      "type": "array",
+      "description": "Select which official government databases to query.",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": [
+          "eu_safety_gate",
+          "us_fda_device",
+          "us_fda_food",
+          "us_fda_drug",
+          "us_cpsc"
+        ]
+      },
+      "default": [
+        "eu_safety_gate",
+        "us_fda_device",
+        "us_fda_food",
+        "us_cpsc"
+      ],
+      "prefill": [
+        "eu_safety_gate",
+        "us_fda_device",
+        "us_fda_food",
+        "us_cpsc"
+      ]
+    },
+    "keywords": {
+      "title": "Keywords / Product Terms (Optional)",
+      "type": "array",
+      "description": "In 'feed' mode: filter alerts matching any keyword (leave empty for latest alerts across all categories). In 'compliance_check' mode: each entry generates its own 0-100 compliance risk report.",
+      "editor": "stringList",
+      "prefill": [
+        "charger",
+        "toy",
+        "cosmetic"
+      ]
+    },
+    "excludeMotorVehicles": {
+      "title": "Exclude Motor Vehicles (E-Commerce Focus)",
+      "type": "boolean",
+      "description": "Skip automotive recalls in EU Safety Gate so consumer goods, toys, electronics, and cosmetics sellers get clean product alerts.",
+      "default": true
+    },
+    "categories": {
+      "title": "EU Category Filter (Optional)",
+      "type": "array",
+      "description": "Optional substring filter on product category (e.g. 'Toys', 'Cosmetics', 'Electrical', 'Childcare', 'Clothing').",
+      "editor": "stringList",
+      "default": []
+    },
+    "countryOfOrigin": {
+      "title": "Country of Origin Filter (Optional)",
+      "type": "string",
+      "description": "Optional substring filter on country of origin (e.g. 'China', 'United States', 'Italy').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "severityFilter": {
+      "title": "Severity Filter",
+      "type": "string",
+      "description": "Filter by normalized recall severity.",
+      "enum": ["all", "critical_only"],
+      "enumTitles": ["All Severities", "Critical Only (EU Serious Risk / FDA Class I)"],
+      "default": "all"
+    },
+    "euWeeksBack": {
+      "title": "EU Safety Gate Weekly Reports to Scan",
+      "type": "integer",
+      "description": "Number of most recent official EU Safety Gate Friday weekly XML reports to scan (1 week ≈ 70-120 alerts).",
+      "default": 4,
+      "minimum": 1,
+      "maximum": 52
+    },
+    "dateFrom": {
+      "title": "US FDA / CPSC Start Date (YYYY-MM-DD, Optional)",
+      "type": "string",
+      "description": "Optional start date for US openFDA and CPSC queries (e.g. '2026-01-01').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "maxResults": {
+      "title": "Max Results (Feed Mode)",
+      "type": "integer",
+      "description": "Maximum total normalized recall records to emit in 'feed' mode.",
+      "default": 60,
+      "minimum": 1,
+      "maximum": 2000
+    }
+  },
+  "required": []
+}

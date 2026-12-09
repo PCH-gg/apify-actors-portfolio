@@ -1,0 +1,62 @@
+{
+  "name": "Weekly EU Safety Gate + US FDA/CPSC Critical Recall Alert (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "weeks", "weeksInterval": 1 }]
+        }
+      },
+      "id": "weekly-schedule",
+      "name": "Every Friday After EU Safety Gate Release",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~eu-us-product-safety-recalls/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"feed\",\n  \"sources\": [\"eu_safety_gate\", \"us_fda_device\", \"us_fda_food\", \"us_cpsc\"],\n  \"keywords\": [\"charger\", \"toy\", \"cosmetic\", \"battery\"],\n  \"excludeMotorVehicles\": true,\n  \"severityFilter\": \"critical_only\",\n  \"euWeeksBack\": 1,\n  \"maxResults\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "run-safety-actor",
+      "name": "Fetch EU + US Critical Product Recalls",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300],
+      "notes": "Set HTTP Header Auth: Authorization = Bearer YOUR_APIFY_TOKEN"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_FEISHU_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Product Recall Alert: {{ $json.summaryLine }}\\nOrigin: {{ $json.countryOfOrigin || 'N/A' }} | Regs: {{ $json.violatedRegulationsCsv || 'N/A' }}\\nLink: {{ $json.officialUrl }}\"\n}"
+      },
+      "id": "notify-alert",
+      "name": "Notify Compliance Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Every Friday After EU Safety Gate Release": {
+      "main": [[{ "node": "Fetch EU + US Critical Product Recalls", "type": "main", "index": 0 }]]
+    },
+    "Fetch EU + US Critical Product Recalls": {
+      "main": [[{ "node": "Notify Compliance Channel", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

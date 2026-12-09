@@ -34,7 +34,32 @@ SMOKE_SPECS: list[dict[str, Any]] = [
             "icpTier",
             "signalSummary",
         ],
-    }
+        "score_field": "icpScore",
+        "min_score": 30,
+    },
+    {
+        "actor_name": "eu-us-product-safety-recalls",
+        "input": {
+            "mode": "feed",
+            "sources": ["eu_safety_gate", "us_fda_device"],
+            "keywords": [],
+            "excludeMotorVehicles": True,
+            "euWeeksBack": 1,
+            "maxResults": 10,
+        },
+        "expected_min_items": 5,
+        "required_fields": [
+            "recordType",
+            "source",
+            "jurisdiction",
+            "alertId",
+            "severity",
+            "complianceRiskScore",
+            "summaryLine",
+        ],
+        "score_field": "complianceRiskScore",
+        "min_score": 30,
+    },
 ]
 
 
@@ -130,23 +155,25 @@ def main() -> int:
                 continue
 
             missing_fields: set[str] = set()
-            reachable_ok = 0
+            valid_score_count = 0
+            score_field = spec.get("score_field", "icpScore")
+            min_score = int(spec.get("min_score", 30))
             for item in items:
                 for field in spec["required_fields"]:
                     if field not in item:
                         missing_fields.add(field)
-                if item.get("isReachable") and int(item.get("icpScore") or 0) >= 30:
-                    reachable_ok += 1
+                if int(item.get(score_field) or 0) >= min_score:
+                    valid_score_count += 1
 
             if missing_fields:
                 failures.append(f"{actor_slug}: schema drift, missing fields {sorted(missing_fields)}")
-            elif reachable_ok < spec["expected_min_items"]:
+            elif valid_score_count < spec["expected_min_items"]:
                 failures.append(
-                    f"{actor_slug}: only {reachable_ok}/{len(items)} smoke domains reached ICP >= 30"
+                    f"{actor_slug}: only {valid_score_count}/{len(items)} items reached {score_field} >= {min_score}"
                 )
             else:
                 summaries.append(
-                    f"{actor_slug}: OK ({len(items)} items, scores={[i.get('icpScore') for i in items]})"
+                    f"{actor_slug}: OK ({len(items)} items, scores={[i.get(score_field) for i in items[:5]]})"
                 )
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:300]

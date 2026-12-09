@@ -1,0 +1,71 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string", "title": "Record Type" },
+      "source": { "type": "string", "title": "Source" },
+      "jurisdiction": { "type": "string", "title": "Jurisdiction" },
+      "alertId": { "type": "string", "title": "Alert / Recall ID" },
+      "publishedDate": { "type": ["string", "null"], "title": "Published Date" },
+      "severity": { "type": "string", "title": "Severity" },
+      "category": { "type": ["string", "null"], "title": "Category" },
+      "productName": { "type": ["string", "null"], "title": "Product" },
+      "brand": { "type": ["string", "null"], "title": "Brand" },
+      "modelOrCode": { "type": ["string", "null"], "title": "Model / Code" },
+      "barcodeOrGtin": { "type": ["string", "null"], "title": "Barcode / GTIN" },
+      "countryOfOrigin": { "type": ["string", "null"], "title": "Origin Country" },
+      "notifyingCountry": { "type": ["string", "null"], "title": "Notifying Country" },
+      "onlineTrader": { "type": ["string", "null"], "title": "Online Marketplace" },
+      "riskType": { "type": ["string", "null"], "title": "Risk Type" },
+      "violatedRegulationsCsv": { "type": "string", "title": "Cited Regulations" },
+      "hazardDescription": { "type": ["string", "null"], "title": "Hazard Description" },
+      "measuresOrRemedy": { "type": ["string", "null"], "title": "Measures / Remedy" },
+      "officialUrl": { "type": ["string", "null"], "title": "Official URL" },
+      "complianceRiskScore": { "type": "integer", "title": "Risk Score (0-100)" },
+      "summaryLine": { "type": "string", "title": "Summary" }
+    },
+    "required": ["recordType", "complianceRiskScore", "summaryLine"]
+  },
+  "views": {
+    "overview": {
+      "title": "Product Safety & Compliance Overview",
+      "transformation": {
+        "fields": [
+          "source",
+          "jurisdiction",
+          "publishedDate",
+          "severity",
+          "complianceRiskScore",
+          "category",
+          "productName",
+          "brand",
+          "countryOfOrigin",
+          "riskType",
+          "violatedRegulationsCsv",
+          "officialUrl",
+          "summaryLine"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "jurisdiction": { "label": "Region", "format": "text" },
+          "publishedDate": { "label": "Date", "format": "text" },
+          "severity": { "label": "Severity", "format": "text" },
+          "complianceRiskScore": { "label": "Risk Score", "format": "number" },
+          "category": { "label": "Category", "format": "text" },
+          "productName": { "label": "Product", "format": "text" },
+          "brand": { "label": "Brand", "format": "text" },
+          "countryOfOrigin": { "label": "Origin", "format": "text" },
+          "riskType": { "label": "Risk Type", "format": "text" },
+          "violatedRegulationsCsv": { "label": "Regulations", "format": "text" },
+          "officialUrl": { "label": "Official Link", "format": "link" },
+          "summaryLine": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}
