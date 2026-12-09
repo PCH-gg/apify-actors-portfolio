@@ -72,6 +72,27 @@ def _collect_source_files(actor_dir: Path) -> list[dict[str, str]]:
     return files
 
 
+def _build_example_run_input(actor_dir: Path) -> dict[str, Any] | None:
+    """Derive a valid exampleRunInput from input_schema.json prefills/defaults."""
+    schema_path = actor_dir / ".actor" / "input_schema.json"
+    if not schema_path.exists():
+        return None
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    props = schema.get("properties") or {}
+    body: dict[str, Any] = {}
+    for key, spec in props.items():
+        if "prefill" in spec:
+            body[key] = spec["prefill"]
+        elif "default" in spec:
+            body[key] = spec["default"]
+    if not body:
+        return None
+    return {
+        "body": json.dumps(body, ensure_ascii=False, indent=2),
+        "contentType": "application/json; charset=utf-8",
+    }
+
+
 def deploy_actor(actor_dir: Path, token: str) -> str:
     actor_json_path = actor_dir / ".actor" / "actor.json"
     if not actor_json_path.exists():
@@ -84,6 +105,7 @@ def deploy_actor(actor_dir: Path, token: str) -> str:
     version = str(cfg.get("version", "0.1"))
     build_tag = cfg.get("buildTag", "latest")
     min_mem = int(cfg.get("minMemoryMbytes", 256))
+    example_run_input = _build_example_run_input(actor_dir)
 
     status, me = _api_request("GET", "/users/me", token)
     if status != 200:
@@ -105,7 +127,7 @@ def deploy_actor(actor_dir: Path, token: str) -> str:
 
     if status == 404:
         print(f"Creating new Actor '{slug}' on Apify Cloud ...")
-        create_payload = {
+        create_payload: dict[str, Any] = {
             "name": name,
             "title": title,
             "description": description,
@@ -117,6 +139,8 @@ def deploy_actor(actor_dir: Path, token: str) -> str:
             },
             "versions": [version_payload],
         }
+        if example_run_input:
+            create_payload["exampleRunInput"] = example_run_input
         c_status, created = _api_request("POST", "/acts", token, create_payload)
         if c_status not in (200, 201):
             raise RuntimeError(f"Failed to create Actor ({c_status}): {created}")
@@ -125,7 +149,7 @@ def deploy_actor(actor_dir: Path, token: str) -> str:
     elif status == 200:
         actor_id = existing["data"]["id"]
         print(f"Updating existing Actor '{slug}' (ID: {actor_id}) ...")
-        upd_payload = {
+        upd_payload: dict[str, Any] = {
             "title": title,
             "description": description,
             "defaultRunOptions": {
@@ -134,6 +158,8 @@ def deploy_actor(actor_dir: Path, token: str) -> str:
                 "timeoutSecs": 300,
             },
         }
+        if example_run_input:
+            upd_payload["exampleRunInput"] = example_run_input
         u_status, u_resp = _api_request("PUT", f"/acts/{actor_id}", token, upd_payload)
         if u_status != 200:
             raise RuntimeError(f"Failed to update Actor metadata ({u_status}): {u_resp}")
