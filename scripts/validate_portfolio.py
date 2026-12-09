@@ -34,6 +34,10 @@ def validate_actor(actor_dir: Path) -> list[str]:
         if key not in actor_cfg:
             errors.append(f"{actor_dir.name}: .actor/actor.json missing '{key}'")
 
+    title = actor_cfg.get("title") or ""
+    if len(title) > 63:
+        errors.append(f"{actor_dir.name}: .actor/actor.json title exceeds 63 chars ({len(title)})")
+
     desc = actor_cfg.get("description") or ""
     if len(desc) > 300:
         errors.append(f"{actor_dir.name}: .actor/actor.json description exceeds 300 chars ({len(desc)})")
