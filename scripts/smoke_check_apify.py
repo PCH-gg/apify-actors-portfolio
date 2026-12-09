@@ -71,15 +71,29 @@ def _http_json(
     body: dict[str, Any] | None = None,
     timeout: int = 120,
 ) -> Any:
+    import time
+
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req_headers = {"Accept": "application/json"}
     if body is not None:
         req_headers["Content-Type"] = "application/json"
     if headers:
         req_headers.update(headers)
-    req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError:
+            raise
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 2:
+                time.sleep(1.5 * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
 
 
 def _notify_webhook(webhook_url: str, title: str, message: str) -> None:
