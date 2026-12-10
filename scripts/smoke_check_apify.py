@@ -187,18 +187,36 @@ def main() -> int:
 
     for spec in SMOKE_SPECS:
         actor_slug = f"{username}~{spec['actor_name']}"
-        url = (
-            f"https://api.apify.com/v2/acts/{actor_slug}/run-sync-get-dataset-items"
-            f"?memory=256&timeout=90"
+        run_url = (
+            f"https://api.apify.com/v2/acts/{actor_slug}/runs"
+            f"?memory=256&timeout=90&waitForFinish=90"
         )
         print(f"Running smoke test for {actor_slug} ...")
         try:
-            items = _http_json(
-                url,
+            run_resp = _http_json(
+                run_url,
                 method="POST",
                 headers=auth_headers,
                 body=spec["input"],
                 timeout=120,
+            )
+            run_data = (run_resp or {}).get("data") or {}
+            run_id = run_data.get("id", "")
+            status = run_data.get("status")
+            if status != "SUCCEEDED":
+                failures.append(f"{actor_slug}: run {run_id} ended with status={status}")
+                continue
+
+            ds_id = run_data.get("defaultDatasetId")
+            if not ds_id:
+                failures.append(f"{actor_slug}: run {run_id} missing defaultDatasetId")
+                continue
+
+            items = _http_json(
+                f"https://api.apify.com/v2/datasets/{ds_id}/items?clean=true&limit=50",
+                method="GET",
+                headers=auth_headers,
+                timeout=60,
             )
             if not isinstance(items, list):
                 failures.append(f"{actor_slug}: expected JSON list, got {type(items).__name__}")
@@ -228,7 +246,11 @@ def main() -> int:
                 )
             else:
                 extra = f", scores={[i.get(score_field) for i in items[:5]]}" if score_field else ""
-                summaries.append(f"{actor_slug}: OK ({len(items)} items{extra})")
+                charged = run_data.get("chargedEventCounts") or {}
+                usage_usd = run_data.get("usageTotalUsd")
+                cost_str = f", cost=${usage_usd:.6f}" if isinstance(usage_usd, (int, float)) else ""
+                ppe_str = f", ppe={charged}" if charged else ""
+                summaries.append(f"{actor_slug}: OK (run={run_id}, {len(items)} items{extra}{ppe_str}{cost_str})")
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:300]
             failures.append(f"{actor_slug}: HTTP {exc.code} -> {err_body}")
