@@ -52,7 +52,21 @@ def validate_actor(actor_dir: Path) -> list[str]:
                 errors.append(f"{actor_dir.name}: referenced {ref_key} not found at {target}")
             elif target.suffix == ".json":
                 try:
-                    _load_json(target)
+                    loaded = _load_json(target)
+                    if ref_key == "input":
+                        valid_types = {"string", "boolean", "integer", "object", "array"}
+                        for prop_name, prop_def in (loaded.get("properties") or {}).items():
+                            if not isinstance(prop_def, dict):
+                                continue
+                            if not str(prop_def.get("description") or "").strip():
+                                errors.append(
+                                    f"{actor_dir.name}: input_schema property '{prop_name}' missing required 'description'"
+                                )
+                            ptype = prop_def.get("type")
+                            if ptype not in valid_types:
+                                errors.append(
+                                    f"{actor_dir.name}: input_schema property '{prop_name}' has invalid Apify type '{ptype}'"
+                                )
                 except Exception as exc:
                     errors.append(f"{actor_dir.name}: invalid JSON in {target.name} ({exc})")
 

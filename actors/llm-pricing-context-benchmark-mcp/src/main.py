@@ -38,13 +38,19 @@ async def main() -> None:
         if sort_by not in ("blended_cost_asc", "input_cost_asc", "output_cost_asc", "context_desc"):
             sort_by = "blended_cost_asc"
 
+        raw_cap = str(actor_input.get("maxBlendedCostPer1mUsd") or "").strip()
+        try:
+            max_blended_cap = max(0.0, float(raw_cap)) if raw_cap else 0.0
+        except ValueError:
+            max_blended_cap = 0.0
+
         cfg = LlmPricingConfig(
             mode=mode,
             sources=sources,
             providers=_as_list(actor_input.get("providers")),
             keywords=_as_list(actor_input.get("keywords")),
             min_context_window=max(0, int(actor_input.get("minContextWindow", 0) or 0)),
-            max_blended_cost_per_1m=max(0.0, float(actor_input.get("maxBlendedCostPer1mUsd", 0) or 0)),
+            max_blended_cost_per_1m=max_blended_cap,
             require_tools=bool(actor_input.get("requireTools", False)),
             require_structured_outputs=bool(actor_input.get("requireStructuredOutputs", False)),
             require_vision=bool(actor_input.get("requireVision", False)),

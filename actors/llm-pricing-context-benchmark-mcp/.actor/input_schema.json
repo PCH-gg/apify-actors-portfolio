@@ -51,11 +51,11 @@
       "minimum": 0
     },
     "maxBlendedCostPer1mUsd": {
-      "title": "Max Blended Cost ($ / 1M Tokens, 0 = Unlimited)",
-      "type": "number",
-      "description": "Filter out models whose 3:1 input/output blended cost exceeds this USD/1M threshold. Set 0 for no cap.",
-      "default": 0,
-      "minimum": 0
+      "title": "Max Blended Cost ($ / 1M Tokens, Optional)",
+      "type": "string",
+      "description": "Optional decimal cap for 3:1 input/output blended USD per 1M tokens (e.g. '2.5' or '5.0'). Leave empty for no cap.",
+      "editor": "textfield",
+      "default": ""
     },
     "requireTools": {
       "title": "Require Tool / Function Calling",
@@ -96,6 +96,7 @@
     "sortBy": {
       "title": "Sort Order",
       "type": "string",
+      "description": "Choose how returned models are ranked (cheapest blended 3:1 cost, cheapest input cost, cheapest output cost, or largest context window).",
       "enum": ["blended_cost_asc", "input_cost_asc", "output_cost_asc", "context_desc"],
       "enumTitles": [
         "Cheapest Blended Cost (3:1 In/Out)",
