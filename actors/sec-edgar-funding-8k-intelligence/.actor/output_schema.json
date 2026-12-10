@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "US SEC EDGAR Startup Funding & 8-K Material Events Output",
+  "properties": {
+    "filings": {
+      "type": "string",
+      "title": "Enriched SEC EDGAR Filings Dataset",
+      "description": "Link to the default dataset containing parsed SEC Form D private funding rounds or decoded Form 8-K corporate material events.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

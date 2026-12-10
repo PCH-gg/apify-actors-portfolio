@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AI & LLM Pricing, Context & Routing Intelligence Output",
+  "properties": {
+    "models": {
+      "type": "string",
+      "title": "Normalized LLM Pricing & Routing Dataset",
+      "description": "Link to the default dataset containing normalized AI/LLM pricing ($/1M tokens), context windows, capabilities, workload cost estimates, and deprecation alerts.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

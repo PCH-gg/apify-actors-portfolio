@@ -1,0 +1,51 @@
+{
+  "name": "Weekly LLM Model Deprecation & Best-Value Routing Digest (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1 }] }
+      },
+      "id": "weekly-llm-check",
+      "name": "Weekly LLM Pricing Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~llm-pricing-context-benchmark-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"deprecations\",\n  \"sources\": [\"litellm\"],\n  \"providers\": [\"openai\", \"anthropic\", \"google\"],\n  \"maxResults\": 25\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "fetch-llm-deprecations",
+      "name": "Fetch Official LLM Deprecation Alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_DISCORD_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"LLM Deprecation Alert: {{ $json.summaryLine }}\\nDocs: {{ $json.officialUrl }}\"\n}"
+      },
+      "id": "notify-ai-eng",
+      "name": "Notify AI Engineering Channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Weekly LLM Pricing Check": { "main": [[{ "node": "Fetch Official LLM Deprecation Alerts", "type": "main", "index": 0 }]] },
+    "Fetch Official LLM Deprecation Alerts": { "main": [[{ "node": "Notify AI Engineering Channel", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

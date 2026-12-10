@@ -1,0 +1,85 @@
+{
+  "title": "US SEC EDGAR Startup Funding (Form D) & 8-K Material Events Input",
+  "description": "Extract structured SEC Form D private funding rounds (offering/sold USD amounts, industry, startup filter) or decoded Form 8-K corporate events (M&A, executive changes, cybersecurity incidents, earnings).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Run Mode",
+      "type": "string",
+      "description": "'form_d_funding' fetches recent SEC Form D filings and parses each official XML for offering amount, amount sold, industry, and startup-vs-fund classification. 'sec_8k_events' monitors Form 8-K filings with decoded event item labels and stock tickers.",
+      "enum": ["form_d_funding", "sec_8k_events"],
+      "enumTitles": [
+        "SEC Form D Startup & Private Funding Rounds",
+        "SEC Form 8-K Public Company Material Events"
+      ],
+      "default": "form_d_funding",
+      "prefill": "form_d_funding"
+    },
+    "keywords": {
+      "title": "Search Keywords / Company Names / Tickers (Optional)",
+      "type": "array",
+      "description": "Optional keywords or company terms to query SEC EDGAR full-text search (e.g. 'artificial intelligence', 'biotech', 'NVIDIA'). Leave empty for latest filings.",
+      "editor": "stringList",
+      "default": []
+    },
+    "daysBack": {
+      "title": "Lookback Window (Days)",
+      "type": "integer",
+      "description": "Number of days back from today to search when dateFrom is empty.",
+      "default": 7,
+      "minimum": 1,
+      "maximum": 365
+    },
+    "dateFrom": {
+      "title": "Start Filing Date (YYYY-MM-DD, Optional)",
+      "type": "string",
+      "description": "Optional explicit start date overriding daysBack (e.g. '2026-12-01').",
+      "editor": "textfield",
+      "default": ""
+    },
+    "dateTo": {
+      "title": "End Filing Date (YYYY-MM-DD, Optional)",
+      "type": "string",
+      "description": "Optional explicit end date (defaults to today UTC).",
+      "editor": "textfield",
+      "default": ""
+    },
+    "excludeInvestmentFunds": {
+      "title": "Exclude Investment Funds / Hedge / Real Estate Funds (Form D)",
+      "type": "boolean",
+      "description": "In 'form_d_funding' mode, skip pooled investment funds, hedge/PE/VC funds, and Investing-group issuers to focus strictly on operating startups & companies.",
+      "default": true
+    },
+    "minAmountSoldUsd": {
+      "title": "Minimum Amount Sold USD (Form D, Optional)",
+      "type": "integer",
+      "description": "Filter Form D rounds where totalAmountSoldUsd >= this threshold (e.g. 500000 for $500k+ rounds).",
+      "default": 0,
+      "minimum": 0
+    },
+    "states": {
+      "title": "US State Filter (Optional, e.g. CA, NY, TX)",
+      "type": "array",
+      "description": "Filter issuers by 2-letter US state code (business location state).",
+      "editor": "stringList",
+      "default": []
+    },
+    "itemCodes": {
+      "title": "8-K Item Code Filter (8-K Mode, Optional)",
+      "type": "array",
+      "description": "Filter Form 8-K filings by specific SEC Item codes (e.g. '1.05' Cybersecurity, '2.01' M&A, '2.02' Earnings, '2.05' Layoffs/Restructuring, '5.02' CEO/CFO Changes).",
+      "editor": "stringList",
+      "default": []
+    },
+    "maxResults": {
+      "title": "Max Filings to Emit",
+      "type": "integer",
+      "description": "Maximum number of enriched SEC filings to output.",
+      "default": 25,
+      "minimum": 1,
+      "maximum": 150
+    }
+  },
+  "required": []
+}

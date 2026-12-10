@@ -1,0 +1,70 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string" },
+      "formType": { "type": "string" },
+      "accessionNumber": { "type": "string" },
+      "filingDate": { "type": ["string", "null"] },
+      "cik": { "type": ["string", "null"] },
+      "ticker": { "type": ["string", "null"] },
+      "entityName": { "type": ["string", "null"] },
+      "entityType": { "type": ["string", "null"] },
+      "businessLocation": { "type": ["string", "null"] },
+      "state": { "type": ["string", "null"] },
+      "industryGroup": { "type": ["string", "null"] },
+      "isInvestmentFund": { "type": ["boolean", "null"] },
+      "revenueRange": { "type": ["string", "null"] },
+      "totalOfferingAmountUsd": { "type": ["number", "null"] },
+      "totalAmountSoldUsd": { "type": ["number", "null"] },
+      "totalRemainingUsd": { "type": ["number", "null"] },
+      "minimumInvestmentUsd": { "type": ["number", "null"] },
+      "totalInvestorsCount": { "type": ["integer", "null"] },
+      "eventTagsCsv": { "type": "string" },
+      "itemDescriptionsCsv": { "type": "string" },
+      "signalScore": { "type": "integer" },
+      "officialFilingUrl": { "type": ["string", "null"] },
+      "summaryLine": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "SEC Form D Funding & 8-K Events Overview",
+      "transformation": {
+        "fields": [
+          "formType",
+          "filingDate",
+          "entityName",
+          "ticker",
+          "state",
+          "industryGroup",
+          "totalOfferingAmountUsd",
+          "totalAmountSoldUsd",
+          "eventTagsCsv",
+          "signalScore",
+          "officialFilingUrl",
+          "summaryLine"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "formType": { "label": "Form", "format": "text" },
+          "filingDate": { "label": "Filed", "format": "text" },
+          "entityName": { "label": "Company / Issuer", "format": "text" },
+          "ticker": { "label": "Ticker", "format": "text" },
+          "state": { "label": "State", "format": "text" },
+          "industryGroup": { "label": "Industry", "format": "text" },
+          "totalOfferingAmountUsd": { "label": "Offering $", "format": "number" },
+          "totalAmountSoldUsd": { "label": "Sold $", "format": "number" },
+          "eventTagsCsv": { "label": "Event Tags", "format": "text" },
+          "signalScore": { "label": "Signal", "format": "number" },
+          "officialFilingUrl": { "label": "SEC Filing", "format": "link" },
+          "summaryLine": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}

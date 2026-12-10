@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "llm-pricing-context-benchmark-mcp",
+  "title": "AI & LLM Model Pricing, Context & Routing Intelligence (MCP)",
+  "description": "Compare live pricing ($/1M input, output, cache & batch tokens), context windows, modalities, reasoning/tools/JSON support, and deprecation alerts across 450+ OpenRouter & 7,000+ LiteLLM models (OpenAI, Anthropic, Gemini, DeepSeek, Meta). Includes 1-call MCP Model Advisor.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

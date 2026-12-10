@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "sec-edgar-funding-8k-intelligence",
+  "title": "US SEC EDGAR Startup Funding (Form D) & 8-K Events (MCP)",
+  "description": "Monitor live US SEC EDGAR Form D private funding rounds (offering & sold USD amounts, industry, revenue range, startup vs fund filter) and Form 8-K material corporate events (M&A, CEO/CFO changes, cybersecurity incidents, earnings). Official SEC API, zero browser, MCP & n8n ready.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 512,
+  "dockerfile": "./Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

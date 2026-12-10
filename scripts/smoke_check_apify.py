@@ -101,6 +101,50 @@ SMOKE_SPECS: list[dict[str, Any]] = [
         "score_field": None,
         "min_score": 0,
     },
+    {
+        "actor_name": "llm-pricing-context-benchmark-mcp",
+        "input": {
+            "mode": "model_advisor",
+            "sources": ["openrouter", "litellm"],
+            "providers": ["openai", "anthropic", "google", "deepseek"],
+            "minContextWindow": 64000,
+            "requireTools": True,
+            "maxResults": 10,
+        },
+        "expected_min_items": 5,
+        "required_fields": [
+            "recordType",
+            "source",
+            "provider",
+            "modelId",
+            "inputCostPer1mUsd",
+            "outputCostPer1mUsd",
+            "blendedCostPer1mUsd",
+            "summaryLine",
+        ],
+        "score_field": None,
+        "min_score": 0,
+    },
+    {
+        "actor_name": "sec-edgar-funding-8k-intelligence",
+        "input": {
+            "mode": "sec_8k_events",
+            "daysBack": 7,
+            "maxResults": 10,
+        },
+        "expected_min_items": 5,
+        "required_fields": [
+            "recordType",
+            "formType",
+            "accessionNumber",
+            "filingDate",
+            "entityName",
+            "officialFilingUrl",
+            "summaryLine",
+        ],
+        "score_field": None,
+        "min_score": 0,
+    },
 ]
 
 

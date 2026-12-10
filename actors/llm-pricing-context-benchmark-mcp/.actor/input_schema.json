@@ -1,0 +1,132 @@
+{
+  "title": "AI & LLM Pricing, Context & Routing Intelligence Input",
+  "description": "Query live OpenRouter & LiteLLM model catalogs, calculate workload costs, find best-value models matching strict capability/context constraints, or monitor official LLM deprecation dates.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "mode": {
+      "title": "Run Mode",
+      "type": "string",
+      "description": "'catalog' emits normalized LLM pricing & capability records. 'model_advisor' ranks the cheapest/best models matching your exact capability & context requirements with estimated workload cost (ideal for MCP AI Agents). 'deprecations' tracks upcoming official model sunset dates & successor models.",
+      "enum": ["catalog", "model_advisor", "deprecations"],
+      "enumTitles": [
+        "Normalized LLM Pricing & Capabilities Catalog",
+        "MCP Model Advisor & Workload Cost Estimator",
+        "Official LLM Deprecation & Sunset Alerts"
+      ],
+      "default": "model_advisor",
+      "prefill": "model_advisor"
+    },
+    "sources": {
+      "title": "Data Sources",
+      "type": "array",
+      "description": "Select 'openrouter' (450+ unified live models with reasoning/tools/open-weight flags) and/or 'litellm' (7,000+ direct provider pricing, cache/batch rates & official deprecation schedules).",
+      "editor": "select",
+      "items": {
+        "type": "string",
+        "enum": ["openrouter", "litellm"]
+      },
+      "default": ["openrouter", "litellm"],
+      "prefill": ["openrouter", "litellm"]
+    },
+    "providers": {
+      "title": "Provider Filter (Optional)",
+      "type": "array",
+      "description": "Filter by provider slug/name (e.g. 'openai', 'anthropic', 'google', 'deepseek', 'meta-llama', 'mistralai', 'qwen'). Leave empty for all providers.",
+      "editor": "stringList",
+      "prefill": ["openai", "anthropic", "google", "deepseek"]
+    },
+    "keywords": {
+      "title": "Model Name / ID Keywords (Optional)",
+      "type": "array",
+      "description": "Optional substring filters (e.g. 'claude', 'gemini', 'gpt', 'deepseek', 'r1'). Leave empty to include all models.",
+      "editor": "stringList",
+      "default": []
+    },
+    "minContextWindow": {
+      "title": "Minimum Context Window (Tokens)",
+      "type": "integer",
+      "description": "Only return models with context window >= this number of tokens (e.g. 128000).",
+      "default": 0,
+      "minimum": 0
+    },
+    "maxBlendedCostPer1mUsd": {
+      "title": "Max Blended Cost ($ / 1M Tokens, 0 = Unlimited)",
+      "type": "number",
+      "description": "Filter out models whose 3:1 input/output blended cost exceeds this USD/1M threshold. Set 0 for no cap.",
+      "default": 0,
+      "minimum": 0
+    },
+    "requireTools": {
+      "title": "Require Tool / Function Calling",
+      "type": "boolean",
+      "description": "Only include models supporting function/tool calling.",
+      "default": false
+    },
+    "requireStructuredOutputs": {
+      "title": "Require Structured JSON Outputs",
+      "type": "boolean",
+      "description": "Only include models supporting strict structured JSON outputs.",
+      "default": false
+    },
+    "requireVision": {
+      "title": "Require Image / Vision Input",
+      "type": "boolean",
+      "description": "Only include multimodal models accepting image inputs.",
+      "default": false
+    },
+    "requireReasoning": {
+      "title": "Require Reasoning / Thinking Support",
+      "type": "boolean",
+      "description": "Only include reasoning-capable models.",
+      "default": false
+    },
+    "openWeightOnly": {
+      "title": "Open-Weight Models Only",
+      "type": "boolean",
+      "description": "Restrict results to open-weight models (OpenRouter catalog flag).",
+      "default": false
+    },
+    "excludeFreeTiers": {
+      "title": "Exclude Zero-Price / Free-Tier Endpoints",
+      "type": "boolean",
+      "description": "Exclude $0 rate-limited preview/free routes when comparing production API pricing.",
+      "default": true
+    },
+    "sortBy": {
+      "title": "Sort Order",
+      "type": "string",
+      "enum": ["blended_cost_asc", "input_cost_asc", "output_cost_asc", "context_desc"],
+      "enumTitles": [
+        "Cheapest Blended Cost (3:1 In/Out)",
+        "Cheapest Input Cost ($/1M)",
+        "Cheapest Output Cost ($/1M)",
+        "Largest Context Window"
+      ],
+      "default": "blended_cost_asc"
+    },
+    "estimatedInputTokens": {
+      "title": "Workload Estimate: Input Tokens (Optional)",
+      "type": "integer",
+      "description": "Used to compute exact estimatedWorkloadCostUsd for each model (default 1,000,000 input tokens).",
+      "default": 1000000,
+      "minimum": 0
+    },
+    "estimatedOutputTokens": {
+      "title": "Workload Estimate: Output Tokens (Optional)",
+      "type": "integer",
+      "description": "Used to compute exact estimatedWorkloadCostUsd for each model (default 300,000 output tokens).",
+      "default": 300000,
+      "minimum": 0
+    },
+    "maxResults": {
+      "title": "Max Results",
+      "type": "integer",
+      "description": "Maximum number of model records to emit.",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 2000
+    }
+  },
+  "required": []
+}

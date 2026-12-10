@@ -1,0 +1,51 @@
+{
+  "name": "Daily Freshly Funded US Startups Alert - SEC Form D (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "days", "daysInterval": 1 }] }
+      },
+      "id": "daily-sec-formd",
+      "name": "Daily SEC Form D Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~sec-edgar-funding-8k-intelligence/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"form_d_funding\",\n  \"daysBack\": 2,\n  \"excludeInvestmentFunds\": true,\n  \"minAmountSoldUsd\": 1000000,\n  \"maxResults\": 25\n}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "fetch-funded-startups",
+      "name": "Fetch $1M+ Freshly Funded Operating Startups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_OR_CRM_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"Fresh Startup Funding Lead: {{ $json.summaryLine }}\\nSEC Filing: {{ $json.officialFilingUrl }}\"\n}"
+      },
+      "id": "notify-revops",
+      "name": "Send Funded Startup Lead to RevOps / Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Daily SEC Form D Trigger": { "main": [[{ "node": "Fetch $1M+ Freshly Funded Operating Startups", "type": "main", "index": 0 }]] },
+    "Fetch $1M+ Freshly Funded Operating Startups": { "main": [[{ "node": "Send Funded Startup Lead to RevOps / Slack", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

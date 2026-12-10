@@ -1,0 +1,69 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "recordType": { "type": "string" },
+      "source": { "type": "string" },
+      "provider": { "type": "string" },
+      "modelId": { "type": "string" },
+      "modelName": { "type": "string" },
+      "mode": { "type": "string" },
+      "contextWindow": { "type": ["integer", "null"] },
+      "maxOutputTokens": { "type": ["integer", "null"] },
+      "inputCostPer1mUsd": { "type": ["number", "null"] },
+      "outputCostPer1mUsd": { "type": ["number", "null"] },
+      "cacheReadCostPer1mUsd": { "type": ["number", "null"] },
+      "batchInputCostPer1mUsd": { "type": ["number", "null"] },
+      "blendedCostPer1mUsd": { "type": ["number", "null"] },
+      "estimatedWorkloadCostUsd": { "type": ["number", "null"] },
+      "supportsTools": { "type": "boolean" },
+      "supportsStructuredOutputs": { "type": "boolean" },
+      "supportsVision": { "type": "boolean" },
+      "supportsReasoning": { "type": "boolean" },
+      "isOpenWeight": { "type": ["boolean", "null"] },
+      "deprecationDate": { "type": ["string", "null"] },
+      "successorModel": { "type": ["string", "null"] },
+      "capabilitiesCsv": { "type": "string" },
+      "officialUrl": { "type": ["string", "null"] },
+      "summaryLine": { "type": "string" }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "LLM Pricing & Routing Overview",
+      "transformation": {
+        "fields": [
+          "source",
+          "provider",
+          "modelId",
+          "contextWindow",
+          "inputCostPer1mUsd",
+          "outputCostPer1mUsd",
+          "blendedCostPer1mUsd",
+          "estimatedWorkloadCostUsd",
+          "capabilitiesCsv",
+          "deprecationDate",
+          "summaryLine"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "provider": { "label": "Provider", "format": "text" },
+          "modelId": { "label": "Model ID", "format": "text" },
+          "contextWindow": { "label": "Context", "format": "number" },
+          "inputCostPer1mUsd": { "label": "In $/1M", "format": "number" },
+          "outputCostPer1mUsd": { "label": "Out $/1M", "format": "number" },
+          "blendedCostPer1mUsd": { "label": "Blended $/1M", "format": "number" },
+          "estimatedWorkloadCostUsd": { "label": "Workload $", "format": "number" },
+          "capabilitiesCsv": { "label": "Capabilities", "format": "text" },
+          "deprecationDate": { "label": "Deprecation", "format": "text" },
+          "summaryLine": { "label": "Summary", "format": "text" }
+        }
+      }
+    }
+  }
+}
