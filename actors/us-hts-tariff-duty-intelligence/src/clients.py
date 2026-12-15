@@ -6,9 +6,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import Protocol
 
-DEFAULT_USER_AGENT = (
-    "Mozilla/5.0 (compatible; USHTSTariffIntelligence/1.0; +https://apify.com)"
-)
+DEFAULT_USER_AGENT = "USHTSTariffClient/1.0"
 MAX_BYTES = 4 * 1024 * 1024
 
 
