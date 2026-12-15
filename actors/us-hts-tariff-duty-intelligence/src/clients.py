@@ -32,7 +32,7 @@ class HttpxClient:
 
         self._timeout = timeout_secs
         self._client = httpx.AsyncClient(
-            http2=True,
+            http2=False,
             follow_redirects=True,
             timeout=httpx.Timeout(timeout_secs, connect=10.0),
             headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},

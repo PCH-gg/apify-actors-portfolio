@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import re
 import urllib.parse
 from dataclasses import dataclass, field
@@ -11,6 +12,8 @@ from typing import Any
 
 from .clients import HttpClientProtocol
 from .parsers import parse_federal_register_notices, parse_usitc_hts_rows
+
+logger = logging.getLogger("apify")
 
 USITC_SEARCH_URL = "https://hts.usitc.gov/reststop/search"
 FEDERAL_REGISTER_URL = "https://www.federalregister.gov/api/v1/documents.json"
@@ -81,6 +84,10 @@ async def _fetch_usitc_hts(
     )
     hts_resp, notices = await asyncio.gather(http.get(url, timeout=18.0), fr_coro)
     if not hts_resp.ok or not hts_resp.text:
+        logger.warning(
+            f"USITC HTS lookup failed for query='{query}': status={hts_resp.status_code}, "
+            f"error={hts_resp.error}, body={hts_resp.text[:160]!r}"
+        )
         return []
     try:
         rows = json.loads(hts_resp.text)
