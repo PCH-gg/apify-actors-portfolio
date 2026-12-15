@@ -28,7 +28,36 @@ Connect directly via Apify's hosted MCP server:
 }
 ```
 
+## Sample Output (`model_advisor`)
+
+```json
+{
+  "recordType": "mcp_model_recommendation",
+  "advisorRank": 1,
+  "source": "openrouter",
+  "provider": "deepseek",
+  "modelId": "deepseek/deepseek-v4.1-flash-1017:batch",
+  "contextWindow": 1048576,
+  "inputCostPer1mUsd": 0.035,
+  "outputCostPer1mUsd": 0.149,
+  "blendedCostPer1mUsd": 0.0635,
+  "estimatedWorkloadCostUsd": 0.0797,
+  "supportsTools": true,
+  "supportsStructuredOutputs": true,
+  "supportsVision": true,
+  "supportsReasoning": true,
+  "isOpenWeight": true,
+  "capabilitiesCsv": "tools, structured_outputs, vision, reasoning, open_weight",
+  "summaryLine": "#1 [OpenRouter] deepseek/deepseek-v4.1-flash-1017:batch | $0.035/$0.149 per 1M | 1048k ctx | Est Workload: $0.0797"
+}
+```
+
 ## Pricing & Efficiency
 
-- **Pay-per-event**: Charged only per normalized model record emitted (`llm-model-record`).
+- **Pay-per-event**: Charged only per normalized model record emitted (`llm-model-record`) — **$0.004/record ($4.00 per 1,000 models)** with zero start fee.
 - **Ultra-fast**: Pure official JSON ingestion, typically finishes in **2–4 seconds** on 256 MB RAM.
+
+## FAQ
+
+- **How is `blendedCostPer1mUsd` calculated?** Standard 3:1 input-to-output weighted average `(3 * input + output) / 4`, matching industry benchmarks.
+- **Does it track upcoming model retirements?** Yes — set `mode: "deprecations"` to monitor official `deprecationDate` and `successorModel` entries across OpenAI, Anthropic, Google, and Azure.

@@ -20,13 +20,12 @@ async def main() -> None:
         start_time = time.monotonic()
         actor_input: dict[str, Any] = await Actor.get_input() or {}
 
-        raw_domains = actor_input.get("domains") or []
+        raw_domains = actor_input.get("domains") or ["stripe.com", "linear.app", "vercel.com"]
         if isinstance(raw_domains, str):
             raw_domains = [line.strip() for line in raw_domains.splitlines() if line.strip()]
 
         if not isinstance(raw_domains, list) or not raw_domains:
-            await Actor.fail(status_message="Input 'domains' must be a non-empty list of domains or URLs.")
-            return
+            raw_domains = ["stripe.com", "linear.app", "vercel.com"]
 
         domains, invalid = deduplicate_domains(raw_domains)
         if invalid:

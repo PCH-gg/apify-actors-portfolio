@@ -9,6 +9,11 @@
       "type": "array",
       "description": "List of company domains (e.g. stripe.com), full URLs (https://linear.app/pricing), or work email addresses (sales@vercel.com). Automatically normalized and deduplicated.",
       "editor": "stringList",
+      "default": [
+        "stripe.com",
+        "linear.app",
+        "vercel.com"
+      ],
       "prefill": [
         "stripe.com",
         "linear.app",
@@ -57,7 +62,5 @@
       "maximum": 30
     }
   },
-  "required": [
-    "domains"
-  ]
+  "required": []
 }

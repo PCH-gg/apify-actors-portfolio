@@ -27,7 +27,8 @@
       "title": "Lookback Window (Days)",
       "type": "integer",
       "description": "Number of days back from today to search when dateFrom is empty.",
-      "default": 7,
+      "default": 14,
+      "prefill": 14,
       "minimum": 1,
       "maximum": 365
     },

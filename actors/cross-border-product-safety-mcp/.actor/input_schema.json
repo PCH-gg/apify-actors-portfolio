@@ -87,7 +87,8 @@
       "title": "EU Safety Gate Weekly Reports to Scan",
       "type": "integer",
       "description": "Number of most recent official EU Safety Gate Friday weekly XML reports to scan (1 week ≈ 70-120 alerts).",
-      "default": 4,
+      "default": 2,
+      "prefill": 2,
       "minimum": 1,
       "maximum": 52
     },
