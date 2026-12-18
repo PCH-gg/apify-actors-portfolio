@@ -1,0 +1,604 @@
+{
+  "name": "Freshly Funded US Startups to B2B GTM Enrichment & AI Outreach (SEC Form D + Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Freshly Funded US Startup Lead Engine (SEC Form D + B2B GTM + AI)\n\nAutomatically discovers newly funded US operating startups from official **SEC EDGAR Form D** XML filings (stripping out hedge/real-estate funds), deduplicates against Google Sheets, enriches each company's live hiring velocity (Greenhouse/Lever/Ashby), SOC 2 Trust Center, and DNS hidden SaaS stack via **Apify**, drafts personalized B2B outreach for hot `$5M+` rounds with **OpenAI**, and routes alerts to **Slack** + **Google Sheets CRM**.\n\n**Actors chained (zero browser, ~$0.015/lead):**\n1. `pch-gg/sec-edgar-funding-8k-intelligence`\n2. `pch-gg/b2b-domain-gtm-enricher`",
+        "height": 290,
+        "width": 520,
+        "color": 4
+      },
+      "id": "sticky-overview",
+      "name": "Sticky Note - Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, -140]
+    },
+    {
+      "parameters": {
+        "content": "## 3-Minute Setup Checklist\n1. **Apify API Credential**: Create one *HTTP Header Auth* credential (`Name`: `Authorization`, `Value`: `Bearer <YOUR_APIFY_TOKEN>`). Free Apify tier includes $5/mo credits.\n2. **Google Sheets**: Create a sheet named `Leads` with header row: `accessionNumber, filingDate, entityName, domain, totalAmountSoldUsd, industryGroup, state, icpScore, atsOpenJobsCount, hasSoc2, leadTier, outreachDraft, officialFilingUrl`.\n3. **OpenAI & Slack**: Connect your OpenAI and Slack credentials and update `googleSheetId` + `slackChannel` inside **Configure Pipeline Settings**.\n4. Click **Test workflow** via the Manual Trigger before activating the weekday schedule.",
+        "height": 290,
+        "width": 540,
+        "color": 3
+      },
+      "id": "sticky-setup",
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [300, -140]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 1: SEC Form D Ingestion & Deduplication\nFetches operating startups (`excludeInvestmentFunds: true`) and compares `accessionNumber` against your Google Sheet so no company is alerted twice.",
+        "height": 110,
+        "width": 660,
+        "color": 5
+      },
+      "id": "sticky-stage1",
+      "name": "Sticky Note - Stage 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [220, 210]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 2: Live B2B GTM Enrichment\nEnriches candidate domains with live ATS open jobs, SOC 2 Trust Center, hidden DNS SaaS tools & ICP score (pure HTTP/DNS, 2-4s).",
+        "height": 110,
+        "width": 540,
+        "color": 6
+      },
+      "id": "sticky-stage2",
+      "name": "Sticky Note - Stage 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1120, 210]
+    },
+    {
+      "parameters": {
+        "content": "### Stage 3: Priority Routing, AI Outreach & CRM Sync\nHot rounds (`>= $5M` sold or `ICP >= 75`) trigger an OpenAI personalized opener + Slack alert; all leads are logged to Google Sheets.",
+        "height": 110,
+        "width": 620,
+        "color": 2
+      },
+      "id": "sticky-stage3",
+      "name": "Sticky Note - Stage 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1720, 210]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "trigger-schedule",
+      "name": "Weekday 8AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-240, 380]
+    },
+    {
+      "parameters": {},
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-240, 560]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-days",
+              "name": "daysBack",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-sold",
+              "name": "minAmountSoldUsd",
+              "value": 1000000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hot-usd",
+              "name": "hotLeadThresholdUsd",
+              "value": 5000000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max",
+              "name": "maxFilings",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "cfg-sheet",
+              "name": "googleSheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-slack",
+              "name": "slackChannel",
+              "value": "#sales-hot-leads",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-config",
+      "name": "Configure Pipeline Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~sec-edgar-funding-8k-intelligence/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"mode\": \"form_d_funding\",\n  \"daysBack\": {{ $json.daysBack }},\n  \"excludeInvestmentFunds\": true,\n  \"minAmountSoldUsd\": {{ $json.minAmountSoldUsd }},\n  \"maxResults\": {{ $json.maxFilings }}\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-sec-formd",
+      "name": "Fetch SEC Form D Funded Startups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 360]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "sheets-read-history",
+      "name": "Read Processed SEC Filings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [280, 580],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      },
+      "id": "merge-dedup-inputs",
+      "name": "Wait For Filings & History",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [540, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Configure Pipeline Settings').first().json;\nconst filings = $('Fetch SEC Form D Funded Startups').all().map(i => i.json).filter(f => f && f.accessionNumber);\nconst history = $('Read Processed SEC Filings').all().map(i => i.json);\n\nconst seen = new Set(history.map(r => String(r.accessionNumber || '').trim()).filter(Boolean));\n\nfunction deriveDomainCandidate(entityName) {\n  const cleaned = String(entityName || '')\n    .toLowerCase()\n    .replace(/\\b(incorporated|inc|llc|l\\.l\\.c|corp|corporation|ltd|limited|co|company|holdings|group|labs|technologies|technology|ai|solutions)\\b/g, '')\n    .replace(/[^a-z0-9]+/g, '')\n    .trim();\n  return cleaned.length >= 3 ? `${cleaned}.com` : '';\n}\n\nconst freshLeads = [];\nfor (const f of filings) {\n  const adsh = String(f.accessionNumber).trim();\n  if (seen.has(adsh)) continue;\n  seen.add(adsh);\n  const candidateDomain = deriveDomainCandidate(f.entityName);\n  freshLeads.push({\n    isNewLead: true,\n    accessionNumber: adsh,\n    filingDate: f.filingDate || '',\n    entityName: f.entityName || 'Unknown Startup',\n    candidateDomain,\n    industryGroup: f.industryGroup || 'Unknown',\n    state: f.state || 'US',\n    businessLocation: f.businessLocation || f.state || 'US',\n    yearOfInc: f.yearOfInc || null,\n    totalOfferingAmountUsd: Number(f.totalOfferingAmountUsd || 0),\n    totalAmountSoldUsd: Number(f.totalAmountSoldUsd || 0),\n    totalInvestorsCount: Number(f.totalInvestorsCount || 0),\n    secSignalScore: Number(f.signalScore || 0),\n    officialFilingUrl: f.officialFilingUrl || '',\n    hotLeadThresholdUsd: Number(cfg.hotLeadThresholdUsd || 5000000),\n    googleSheetId: cfg.googleSheetId,\n    slackChannel: cfg.slackChannel\n  });\n}\n\nif (freshLeads.length === 0) {\n  return [{ json: { isNewLead: false, message: 'No new unseen Form D startup filings today.' } }];\n}\n\nreturn freshLeads.map(item => ({ json: item }));"
+      },
+      "id": "code-dedup",
+      "name": "Deduplicate & Derive Candidate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 460]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-is-new",
+              "leftValue": "={{ $json.isNewLead }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-has-new",
+      "name": "Any New Funded Startups?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [980, 460]
+    },
+    {
+      "parameters": {},
+      "id": "noop-empty",
+      "name": "No New Filings Today",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [1220, 620]
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $input.all().map(i => i.json);\nconst domains = [...new Set(leads.map(l => l.candidateDomain).filter(Boolean))];\nreturn [{ json: { domains, leadCount: leads.length } }];"
+      },
+      "id": "code-pack-domains",
+      "name": "Batch Candidate Domains",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/PCH-gg~b2b-domain-gtm-enricher/run-sync-get-dataset-items?memory=256&timeout=120",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domains\": {{ JSON.stringify($json.domains) }},\n  \"checkAtsJobs\": true,\n  \"checkTrustCenter\": true,\n  \"checkAiReadiness\": true,\n  \"checkSitemapFreshness\": true,\n  \"maxConcurrency\": 10\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "http-b2b-enrich",
+      "name": "Enrich Domains via B2B GTM Enricher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1420, 380]
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $('Any New Funded Startups?').all().map(i => i.json).filter(l => l.isNewLead);\nconst enriched = $input.all().map(i => i.json);\nconst byDomain = new Map(enriched.map(e => [String(e.domain || '').toLowerCase(), e]));\n\nreturn leads.map(lead => {\n  const gtm = byDomain.get(String(lead.candidateDomain || '').toLowerCase()) || {};\n  const icpScore = Number(gtm.icpScore || 0);\n  const isHot = lead.totalAmountSoldUsd >= lead.hotLeadThresholdUsd || icpScore >= 75;\n  const soldFmt = lead.totalAmountSoldUsd >= 1000000\n    ? `$${(lead.totalAmountSoldUsd / 1000000).toFixed(2)}M`\n    : `$${Math.round(lead.totalAmountSoldUsd).toLocaleString()}`;\n\n  return {\n    json: {\n      accessionNumber: lead.accessionNumber,\n      filingDate: lead.filingDate,\n      entityName: lead.entityName,\n      domain: gtm.isReachable ? gtm.domain : lead.candidateDomain,\n      domainReachable: Boolean(gtm.isReachable),\n      totalAmountSoldUsd: lead.totalAmountSoldUsd,\n      totalAmountSoldFormatted: soldFmt,\n      totalOfferingAmountUsd: lead.totalOfferingAmountUsd,\n      industryGroup: lead.industryGroup,\n      state: lead.state,\n      businessLocation: lead.businessLocation,\n      icpScore,\n      icpTier: gtm.icpTier || 'Unverified Domain',\n      gtmMotion: gtm.gtmMotion || 'Unknown',\n      atsOpenJobsCount: Number(gtm.atsOpenJobsCount || 0),\n      atsPlatform: gtm.atsPlatform || '',\n      hasSoc2: Boolean(gtm.hasSoc2 || gtm.trustCenterUrl),\n      hiddenSaasCsv: Array.isArray(gtm.dnsSaasStack) ? gtm.dnsSaasStack.join(', ') : (gtm.dnsSaasStackCsv || ''),\n      signalSummary: gtm.signalSummary || 'SEC Form D round verified',\n      leadTier: isHot ? 'HOT' : 'STANDARD',\n      officialFilingUrl: lead.officialFilingUrl,\n      googleSheetId: lead.googleSheetId,\n      slackChannel: lead.slackChannel,\n      outreachDraft: ''\n    }\n  };\n});"
+      },
+      "id": "code-merge-score",
+      "name": "Merge SEC Funding + GTM Intent Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1640, 380]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-hot",
+                    "leftValue": "={{ $json.leadTier }}",
+                    "rightValue": "HOT",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hot Leads"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "id": "rule-std",
+                    "leftValue": "={{ $json.leadTier }}",
+                    "rightValue": "STANDARD",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Standard Leads"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-tier",
+      "name": "Route by Lead Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1860, 380]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a concise, non-salesy 3-sentence B2B outreach angle for a RevOps / agency rep reaching out to {{ $json.entityName }} ({{ $json.industryGroup }}, {{ $json.businessLocation }}).\nVerified signals:\n- Fresh SEC Form D round: {{ $json.totalAmountSoldFormatted }} sold (filed {{ $json.filingDate }})\n- Domain: {{ $json.domain }} (ICP Score {{ $json.icpScore }}/100, GTM Motion: {{ $json.gtmMotion }})\n- Live ATS open roles: {{ $json.atsOpenJobsCount }}\n- SOC 2 / Trust Center detected: {{ $json.hasSoc2 }}\n- Detected DNS SaaS stack: {{ $json.hiddenSaasCsv || 'N/A' }}\nKeep it crisp, specific to their funding & hiring momentum, and under 65 words."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "openai-draft",
+      "name": "Draft Personalized Outreach Angle",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2100, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = $('Route by Lead Tier').all(0).map(i => i.json);\nconst drafts = $input.all().map(i => i.json);\nreturn drafts.map((d, idx) => {\n  const lead = leads[idx] || {};\n  const text = d.message?.content || d.text || d.choices?.[0]?.message?.content || '';\n  return { json: { ...lead, outreachDraft: String(text).trim() } };\n});"
+      },
+      "id": "code-attach-draft",
+      "name": "Attach AI Outreach Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2320, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.slackChannel }}",
+          "mode": "name"
+        },
+        "text": "=*Hot Funded Startup Lead: {{ $json.entityName }}* ({{ $json.totalAmountSoldFormatted }} Sold)\n• *Industry / Location*: {{ $json.industryGroup }} · {{ $json.businessLocation }}\n• *Domain & ICP*: `{{ $json.domain }}` · Score `{{ $json.icpScore }}/100` · Open Jobs: `{{ $json.atsOpenJobsCount }}` · SOC 2: `{{ $json.hasSoc2 }}`\n• *SaaS Stack*: {{ $json.hiddenSaasCsv || 'N/A' }}\n• *SEC Filing*: {{ $json.officialFilingUrl }}\n\n*AI Outreach Angle:*\n> {{ $json.outreachDraft }}",
+        "otherOptions": {}
+      },
+      "id": "slack-hot-alert",
+      "name": "Send Hot Lead Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2540, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-append-crm",
+      "name": "Log Lead to Google Sheets CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [2780, 440]
+    }
+  ],
+  "connections": {
+    "Weekday 8AM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Pipeline Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Configure Pipeline Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure Pipeline Settings": {
+      "main": [
+        [
+          {
+            "node": "Fetch SEC Form D Funded Startups",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Processed SEC Filings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SEC Form D Funded Startups": {
+      "main": [
+        [
+          {
+            "node": "Wait For Filings & History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Processed SEC Filings": {
+      "main": [
+        [
+          {
+            "node": "Wait For Filings & History",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait For Filings & History": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Derive Candidate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Derive Candidate Domains": {
+      "main": [
+        [
+          {
+            "node": "Any New Funded Startups?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any New Funded Startups?": {
+      "main": [
+        [
+          {
+            "node": "Batch Candidate Domains",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No New Filings Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Batch Candidate Domains": {
+      "main": [
+        [
+          {
+            "node": "Enrich Domains via B2B GTM Enricher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domains via B2B GTM Enricher": {
+      "main": [
+        [
+          {
+            "node": "Merge SEC Funding + GTM Intent Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge SEC Funding + GTM Intent Score": {
+      "main": [
+        [
+          {
+            "node": "Route by Lead Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Lead Tier": {
+      "main": [
+        [
+          {
+            "node": "Draft Personalized Outreach Angle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Lead to Google Sheets CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Personalized Outreach Angle": {
+      "main": [
+        [
+          {
+            "node": "Attach AI Outreach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach AI Outreach Draft": {
+      "main": [
+        [
+          {
+            "node": "Send Hot Lead Alert to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Lead to Google Sheets CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -40,10 +40,21 @@ Add any subset (or all 6) directly through Apify's hosted MCP endpoint:
 
 ## Quick Start with n8n (Free Importable Workflows)
 
+- **Featured 13-Node Production Pipeline**: [`sec-form-d-b2b-gtm-ai-outreach-pipeline.json`](templates/n8n/sec-form-d-b2b-gtm-ai-outreach-pipeline.json) — Chains **SEC Form D Startup Funding** + **Google Sheets Deduplication** + **10-in-1 B2B Domain GTM Enrichment** + **Tiered Switch Routing** + **OpenAI Personalized Outreach Draft** + **Slack Hot-Lead Alerts & CRM Logging**.
+- **6 Single-Purpose Starter Workflows**: Browse all ready-to-import JSON files in [`templates/n8n/`](templates/n8n/).
+
 1. Download any JSON file from [`templates/n8n/`](templates/n8n/).
 2. In n8n, open **Workflows → Import from File**.
-3. Add a single **HTTP Header Auth** credential (`Authorization: Bearer <YOUR_APIFY_TOKEN>`) and your Slack / Discord / Feishu / CRM webhook URL.
-4. Activate the schedule — zero server maintenance required.
+3. Add one **HTTP Header Auth** credential (`Authorization: Bearer <YOUR_APIFY_TOKEN>`), plus your Slack / Google Sheets / OpenAI credentials where applicable.
+4. Click **Test Workflow**, then activate the schedule.
+
+---
+
+## MCP Client Config & Registry
+
+- One-click client config file: [`mcp-servers-config.json`](mcp-servers-config.json)
+- Official MCP Registry metadata: [`server.json`](server.json)
+- Hosted Remote MCP URL: `https://mcp.apify.com/?actors=pch-gg/b2b-domain-gtm-enricher,pch-gg/eu-us-product-safety-recalls,pch-gg/us-hts-tariff-duty-intelligence,pch-gg/ema-eu-pharma-intelligence,pch-gg/llm-pricing-context-benchmark-mcp,pch-gg/sec-edgar-funding-8k-intelligence`
 
 ---
 

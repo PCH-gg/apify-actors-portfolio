@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "pch-data-intelligence-suite": {
+      "url": "https://mcp.apify.com/?actors=pch-gg/b2b-domain-gtm-enricher,pch-gg/eu-us-product-safety-recalls,pch-gg/us-hts-tariff-duty-intelligence,pch-gg/ema-eu-pharma-intelligence,pch-gg/llm-pricing-context-benchmark-mcp,pch-gg/sec-edgar-funding-8k-intelligence"
+    },
+    "llm-pricing-advisor": {
+      "url": "https://mcp.apify.com/?actors=pch-gg/llm-pricing-context-benchmark-mcp"
+    },
+    "sec-edgar-startup-funding": {
+      "url": "https://mcp.apify.com/?actors=pch-gg/sec-edgar-funding-8k-intelligence"
+    },
+    "b2b-domain-gtm-enricher": {
+      "url": "https://mcp.apify.com/?actors=pch-gg/b2b-domain-gtm-enricher"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.PCH-gg/apify-actors-portfolio",
+  "description": "6 zero-browser MCP data tools on Apify: live AI/LLM pricing & sunset alerts (7,000+ models), SEC Form D startup funding & 8-K events, 10-in-1 B2B domain GTM enricher, US HTSUS tariffs, EU/US product recalls, and EU EMA pharma shortages.",
+  "repository": {
+    "url": "https://github.com/PCH-gg/apify-actors-portfolio",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=pch-gg/b2b-domain-gtm-enricher,pch-gg/eu-us-product-safety-recalls,pch-gg/us-hts-tariff-duty-intelligence,pch-gg/ema-eu-pharma-intelligence,pch-gg/llm-pricing-context-benchmark-mcp,pch-gg/sec-edgar-funding-8k-intelligence"
+    }
+  ]
+}
